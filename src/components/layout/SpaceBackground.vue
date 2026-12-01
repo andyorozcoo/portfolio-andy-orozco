@@ -1,10 +1,15 @@
 <template>
-  <div aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-space">
+  <div
+    aria-hidden="true"
+    class="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-space"
+  >
+    <div class="premium-grid absolute inset-0"></div>
     <div class="starfield stars-soft absolute inset-0"></div>
-    <div class="starfield stars-warm absolute inset-0"></div>
+    <div class="starfield stars-blue absolute inset-0"></div>
+    <div class="constellation constellation-a"></div>
+    <div class="constellation constellation-b"></div>
     <div class="nebula nebula-violet"></div>
-    <div class="nebula nebula-coral"></div>
-    <div class="nebula nebula-amber"></div>
+    <div class="nebula nebula-lilac"></div>
     <div class="mist mist-top"></div>
     <div class="mist mist-bottom"></div>
     <div class="vignette absolute inset-0"></div>
@@ -16,40 +21,72 @@
   background-repeat: repeat;
 }
 
+.premium-grid {
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: linear-gradient(to bottom, black 0%, transparent 78%);
+  opacity: 0.35;
+}
+
 .stars-soft {
   background-image:
-    radial-gradient(circle, rgba(248, 250, 252, 0.7) 0.8px, transparent 1.15px),
-    radial-gradient(circle, rgba(139, 92, 246, 0.58) 1px, transparent 1.35px);
+    radial-gradient(circle, rgba(248, 250, 252, 0.34) 0.8px, transparent 1.15px),
+    radial-gradient(circle, rgba(34, 211, 238, 0.32) 1px, transparent 1.35px);
   background-position:
     18px 34px,
     82px 112px;
   background-size:
     172px 172px,
     254px 254px;
-  opacity: 0.48;
+  opacity: 0.18;
   mask-image: radial-gradient(ellipse at 50% 18%, black 6%, transparent 76%);
-  animation: drift-stars 38s ease-in-out infinite alternate;
 }
 
-.stars-warm {
+.stars-blue {
   background-image:
-    radial-gradient(circle, rgba(251, 113, 133, 0.48) 0.9px, transparent 1.25px),
-    radial-gradient(circle, rgba(245, 158, 11, 0.5) 0.8px, transparent 1.2px);
+    radial-gradient(circle, rgba(139, 92, 246, 0.3) 0.9px, transparent 1.25px),
+    radial-gradient(circle, rgba(96, 165, 250, 0.2) 0.8px, transparent 1.2px);
   background-position:
     64px 92px,
     148px 42px;
   background-size:
     292px 292px,
     348px 348px;
-  opacity: 0.32;
+  opacity: 0.12;
   mask-image: radial-gradient(ellipse at 58% 22%, black, transparent 72%);
-  animation: drift-warm-stars 45s ease-in-out infinite alternate;
+}
+
+.constellation {
+  position: absolute;
+  width: 16rem;
+  height: 16rem;
+  border-radius: 9999px;
+  opacity: 0.18;
+  background:
+    linear-gradient(35deg, transparent 45%, rgba(34, 211, 238, 0.34) 46%, transparent 47%),
+    radial-gradient(circle at 24% 28%, rgba(34, 211, 238, 0.75) 0 1.2px, transparent 1.4px),
+    radial-gradient(circle at 68% 46%, rgba(139, 92, 246, 0.7) 0 1.2px, transparent 1.4px),
+    radial-gradient(circle at 44% 72%, rgba(248, 250, 252, 0.58) 0 1px, transparent 1.3px);
+}
+
+.constellation-a {
+  left: 8%;
+  top: 22%;
+  transform: rotate(-12deg);
+}
+
+.constellation-b {
+  right: 12%;
+  bottom: 18%;
+  transform: rotate(18deg);
 }
 
 .nebula {
   position: absolute;
   border-radius: 9999px;
-  filter: blur(112px);
+  filter: blur(72px);
 }
 
 .nebula-violet {
@@ -57,34 +94,23 @@
   top: 12%;
   width: min(45rem, 70vw);
   height: 35rem;
-  background: rgba(139, 92, 246, 0.2);
+  background: rgba(34, 211, 238, 0.12);
   transform: rotate(-18deg);
-  animation: float-violet 22s ease-in-out infinite alternate;
 }
 
-.nebula-coral {
+.nebula-lilac {
   right: -12rem;
   top: -6rem;
   width: min(43rem, 68vw);
   height: 33rem;
-  background: rgba(251, 113, 133, 0.16);
+  background: rgba(139, 92, 246, 0.11);
   transform: rotate(14deg);
-  animation: float-coral 25s ease-in-out infinite alternate;
-}
-
-.nebula-amber {
-  bottom: 4%;
-  left: 42%;
-  width: min(31rem, 48vw);
-  height: 18rem;
-  background: rgba(245, 158, 11, 0.07);
-  animation: float-amber 30s ease-in-out infinite alternate;
 }
 
 .mist {
   position: absolute;
-  filter: blur(56px);
-  opacity: 0.4;
+  filter: blur(38px);
+  opacity: 0.32;
 }
 
 .mist-top {
@@ -94,7 +120,7 @@
   width: 52rem;
   max-width: 70vw;
   border-radius: 45% 55% 48% 52%;
-  background: linear-gradient(110deg, transparent, rgba(139, 92, 246, 0.12), rgba(251, 113, 133, 0.07), transparent);
+  background: linear-gradient(110deg, transparent, rgba(34, 211, 238, 0.08), rgba(139, 92, 246, 0.05), transparent);
 }
 
 .mist-bottom {
@@ -104,55 +130,22 @@
   width: 42rem;
   max-width: 70vw;
   border-radius: 55% 45% 57% 43%;
-  background: linear-gradient(110deg, transparent, rgba(245, 158, 11, 0.06), rgba(251, 113, 133, 0.09), transparent);
+  background: linear-gradient(110deg, transparent, rgba(96, 165, 250, 0.05), rgba(34, 211, 238, 0.05), transparent);
 }
 
 .vignette {
   background:
-    radial-gradient(circle at 52% 15%, transparent 0%, rgba(12, 9, 20, 0.18) 44%, #0c0914 86%),
-    linear-gradient(to bottom, transparent, rgba(12, 9, 20, 0.52) 82%, #0c0914 100%);
-}
-
-@keyframes drift-stars {
-  to {
-    transform: translate3d(10px, -10px, 0);
-  }
-}
-
-@keyframes drift-warm-stars {
-  to {
-    transform: translate3d(-9px, 13px, 0);
-  }
-}
-
-@keyframes float-violet {
-  to {
-    opacity: 0.72;
-    transform: translate3d(22px, -12px, 0) rotate(-14deg) scale(1.08);
-  }
-}
-
-@keyframes float-coral {
-  to {
-    opacity: 0.72;
-    transform: translate3d(-22px, 12px, 0) rotate(10deg) scale(1.07);
-  }
-}
-
-@keyframes float-amber {
-  to {
-    opacity: 0.7;
-    transform: translateY(-16px) scale(1.08);
-  }
+    radial-gradient(circle at 52% 15%, transparent 0%, rgba(5, 7, 13, 0.1) 42%, #05070d 88%),
+    linear-gradient(to bottom, transparent, rgba(5, 7, 13, 0.46) 76%, #05070d 100%);
 }
 
 @media (max-width: 640px) {
   .nebula {
-    filter: blur(86px);
+    filter: blur(52px);
   }
 
   .nebula-violet,
-  .nebula-coral {
+  .nebula-lilac {
     width: 24rem;
     height: 21rem;
   }
@@ -160,12 +153,14 @@
   .mist {
     display: none;
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .starfield,
-  .nebula {
-    animation: none;
+  .constellation {
+    opacity: 0.08;
+  }
+
+  .constellation-a,
+  .constellation-b {
+    transform: none;
   }
 }
 </style>

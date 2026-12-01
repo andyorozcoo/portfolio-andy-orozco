@@ -1,6 +1,5 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import MotionReveal from './MotionReveal.vue'
 
 const props = defineProps({
   items: {
@@ -15,12 +14,16 @@ const props = defineProps({
 
 const currentIndex = ref(0)
 const visibleCount = ref(1)
+const carouselRef = ref(null)
 const isPaused = ref(false)
+const isInViewport = ref(true)
+const documentIsVisible = ref(true)
 const isLightboxOpen = ref(false)
 const lightboxIndex = ref(0)
 const unavailableImages = ref(new Set())
 const touchStartX = ref(0)
 let autoplayTimer
+let visibilityObserver
 
 const reduceMotion =
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -45,7 +48,7 @@ const updateVisibleCount = () => {
     return
   }
 
-  if (window.innerWidth >= 1280) {
+  if (window.innerWidth >= 1024) {
     visibleCount.value = 3
     return
   }
@@ -102,10 +105,32 @@ const startAutoplay = () => {
 
   window.clearInterval(autoplayTimer)
   autoplayTimer = window.setInterval(() => {
-    if (!isPaused.value) {
+    if (!isPaused.value && isInViewport.value && documentIsVisible.value) {
       goNext()
     }
   }, props.interval)
+}
+
+const setupVisibilityObserver = () => {
+  if (typeof IntersectionObserver === 'undefined' || !carouselRef.value) {
+    return
+  }
+
+  visibilityObserver = new IntersectionObserver(
+    ([entry]) => {
+      isInViewport.value = entry.isIntersecting
+    },
+    {
+      rootMargin: '120px 0px',
+      threshold: 0.08,
+    },
+  )
+
+  visibilityObserver.observe(carouselRef.value)
+}
+
+const handleVisibilityChange = () => {
+  documentIsVisible.value = !document.hidden
 }
 
 const markImageUnavailable = (src) => {
@@ -159,14 +184,18 @@ watch(isLightboxOpen, (isOpen) => {
 
 onMounted(() => {
   updateVisibleCount()
+  setupVisibilityObserver()
   startAutoplay()
   window.addEventListener('resize', updateVisibleCount)
+  document.addEventListener('visibilitychange', handleVisibilityChange)
   document.addEventListener('keydown', handleKeydown)
 })
 
 onBeforeUnmount(() => {
   window.clearInterval(autoplayTimer)
+  visibilityObserver?.disconnect()
   window.removeEventListener('resize', updateVisibleCount)
+  document.removeEventListener('visibilitychange', handleVisibilityChange)
   document.removeEventListener('keydown', handleKeydown)
   document.body.classList.remove('menu-open')
 })
@@ -174,7 +203,8 @@ onBeforeUnmount(() => {
 
 <template>
   <div
-    class="relative overflow-hidden rounded-2xl border border-brand-violet/18 bg-white/2.5 p-3 shadow-xl shadow-brand-violet/5 backdrop-blur-xl sm:p-4"
+    ref="carouselRef"
+    class="premium-card relative overflow-hidden rounded-2xl p-2.5 sm:p-3"
     @mouseenter="isPaused = true"
     @mouseleave="isPaused = false"
     @focusin="isPaused = true"
@@ -182,15 +212,15 @@ onBeforeUnmount(() => {
     @touchstart.passive="handleTouchStart"
     @touchend.passive="handleTouchEnd"
   >
-    <div class="absolute inset-x-8 top-0 h-px bg-linear-to-r from-transparent via-brand-magenta/45 to-transparent"></div>
+    <div class="absolute inset-x-8 top-0 h-px bg-linear-to-r from-transparent via-brand-cyan/45 to-transparent"></div>
 
-    <div class="mb-4 flex items-center justify-between gap-3">
-      <p class="text-xs font-medium uppercase tracking-[0.22em] text-brand-magenta">Galería</p>
+    <div class="mb-3 flex items-center justify-between gap-3">
+      <p class="text-xs font-medium uppercase tracking-[0.22em] text-brand-cyan">Galería</p>
 
       <div class="flex items-center gap-2">
         <button
           type="button"
-          class="grid size-9 place-items-center rounded-full border border-white/10 bg-space/65 text-muted transition-all duration-300 hover:border-brand-magenta/40 hover:text-brand-magenta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet"
+          class="grid size-8 place-items-center rounded-full border border-white/10 bg-space/65 text-muted transition-all duration-300 hover:border-brand-cyan/40 hover:text-brand-cyan focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-cyan"
           aria-label="Imagen anterior"
           @click="goPrevious"
         >
@@ -200,7 +230,7 @@ onBeforeUnmount(() => {
         </button>
         <button
           type="button"
-          class="grid size-9 place-items-center rounded-full border border-white/10 bg-space/65 text-muted transition-all duration-300 hover:border-brand-magenta/40 hover:text-brand-magenta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet"
+          class="grid size-8 place-items-center rounded-full border border-white/10 bg-space/65 text-muted transition-all duration-300 hover:border-brand-cyan/40 hover:text-brand-cyan focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-cyan"
           aria-label="Imagen siguiente"
           @click="goNext"
         >
@@ -213,24 +243,21 @@ onBeforeUnmount(() => {
 
     <TransitionGroup
       tag="div"
-      class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3"
+      class="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3"
       enter-active-class="transition duration-500 ease-out"
       enter-from-class="translate-y-3 opacity-0 scale-98"
       enter-to-class="translate-y-0 opacity-100 scale-100"
       leave-active-class="hidden"
     >
-      <MotionReveal
-        v-for="(item, index) in visibleItems"
-        :key="`${currentIndex}-${item.src}`"
-        as="figure"
-        class="group/photo relative h-56 overflow-hidden rounded-xl border border-brand-violet/15 bg-[#12121b] transition-all duration-300 hover:-translate-y-1 hover:border-brand-magenta/40 sm:h-60 md:h-52 xl:h-56"
-        :delay="index * 0.06"
-        y="14"
+      <figure
+        v-for="item in visibleItems"
+        :key="item.src"
+        class="group/photo relative h-44 overflow-hidden rounded-xl border border-white/10 bg-surface transition-all duration-300 hover:-translate-y-1 hover:border-brand-cyan/35 hover:shadow-lg hover:shadow-brand-cyan/10 sm:h-48 md:h-44 lg:h-44 xl:h-48"
       >
         <button
           v-if="!imageIsUnavailable(item.src)"
           type="button"
-          class="h-full w-full cursor-zoom-in overflow-hidden text-left focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-brand-magenta"
+          class="h-full w-full cursor-zoom-in overflow-hidden text-left focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-brand-cyan"
           :aria-label="`Abrir imagen: ${item.title}`"
           @click="openLightbox(item.src)"
         >
@@ -246,9 +273,9 @@ onBeforeUnmount(() => {
 
         <div
           v-else
-          class="flex h-full w-full flex-col items-center justify-center bg-linear-to-br from-brand-violet/15 via-[#18181b] to-brand-magenta/10 p-5 text-center"
+          class="flex h-full w-full flex-col items-center justify-center bg-linear-to-br from-brand-cyan/15 via-surface to-brand-violet/10 p-5 text-center"
         >
-          <svg viewBox="0 0 24 24" class="size-9 text-brand-magenta/65" fill="none" stroke="currentColor" stroke-width="1.4">
+          <svg viewBox="0 0 24 24" class="size-9 text-brand-cyan/65" fill="none" stroke="currentColor" stroke-width="1.4">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 17 9 12l3.5 3.5 2.5-3 5 4.5M6.5 5h11A1.5 1.5 0 0 1 19 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 17.5v-11A1.5 1.5 0 0 1 6.5 5Z" />
             <path stroke-linecap="round" d="M9 9h.01" />
           </svg>
@@ -256,22 +283,22 @@ onBeforeUnmount(() => {
         </div>
 
         <div class="pointer-events-none absolute inset-0 bg-linear-to-t from-space via-space/35 to-transparent"></div>
-        <figcaption class="pointer-events-none absolute inset-x-0 bottom-0 p-4">
-          <p class="text-sm font-semibold text-foreground">{{ item.title }}</p>
-          <p v-if="item.description" class="mt-1 line-clamp-2 text-xs leading-relaxed text-muted">
+        <figcaption class="pointer-events-none absolute inset-x-0 bottom-0 p-3">
+          <p class="text-xs font-semibold text-foreground sm:text-sm">{{ item.title }}</p>
+          <p v-if="item.description" class="mt-1 line-clamp-1 text-[0.68rem] leading-relaxed text-muted">
             {{ item.description }}
           </p>
         </figcaption>
-      </MotionReveal>
+      </figure>
     </TransitionGroup>
 
-    <div class="mt-4 flex flex-wrap justify-center gap-2">
+    <div class="mt-3 flex flex-wrap justify-center gap-2">
       <button
         v-for="(item, index) in items"
         :key="item.src"
         type="button"
-        class="h-2 rounded-full transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-violet"
-        :class="currentIndex === index ? 'w-7 bg-linear-to-r from-brand-violet to-brand-magenta' : 'w-2 bg-white/18 hover:bg-brand-magenta/45'"
+        class="h-2 rounded-full transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-cyan"
+        :class="currentIndex === index ? 'w-7 bg-linear-to-r from-brand-cyan to-brand-violet' : 'w-2 bg-white/18 hover:bg-brand-cyan/45'"
         :aria-label="`Ir a imagen ${index + 1}`"
         :aria-current="currentIndex === index"
         @click="goTo(index)"
@@ -295,11 +322,11 @@ onBeforeUnmount(() => {
           :aria-label="activeLightboxItem.title"
           @click.self="closeLightbox"
         >
-          <div class="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(124,58,237,0.20),transparent_32%),radial-gradient(circle_at_70%_80%,rgba(236,72,153,0.16),transparent_30%)]"></div>
+          <div class="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(34,211,238,0.20),transparent_32%),radial-gradient(circle_at_70%_80%,rgba(139,92,246,0.14),transparent_30%)]"></div>
 
           <button
             type="button"
-            class="absolute right-4 top-4 z-20 grid size-11 place-items-center rounded-full border border-white/10 bg-space/75 text-foreground shadow-lg shadow-black/30 backdrop-blur-xl transition-all duration-300 hover:border-brand-magenta/45 hover:text-brand-magenta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-magenta sm:right-6 sm:top-6"
+            class="absolute right-4 top-4 z-20 grid size-11 place-items-center rounded-full border border-white/10 bg-space/82 text-foreground shadow-lg shadow-black/30 backdrop-blur-sm transition-all duration-300 hover:border-brand-cyan/45 hover:text-brand-cyan focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-cyan sm:right-6 sm:top-6"
             aria-label="Cerrar imagen"
             @click="closeLightbox"
           >
@@ -310,7 +337,7 @@ onBeforeUnmount(() => {
 
           <button
             type="button"
-            class="absolute left-3 top-1/2 z-20 grid size-11 -translate-y-1/2 place-items-center rounded-full border border-white/10 bg-space/75 text-foreground shadow-lg shadow-black/30 backdrop-blur-xl transition-all duration-300 hover:border-brand-magenta/45 hover:text-brand-magenta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-magenta sm:left-6"
+            class="absolute left-3 top-1/2 z-20 grid size-11 -translate-y-1/2 place-items-center rounded-full border border-white/10 bg-space/82 text-foreground shadow-lg shadow-black/30 backdrop-blur-sm transition-all duration-300 hover:border-brand-cyan/45 hover:text-brand-cyan focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-cyan sm:left-6"
             aria-label="Imagen anterior"
             @click="goPreviousLightbox"
           >
@@ -321,7 +348,7 @@ onBeforeUnmount(() => {
 
           <button
             type="button"
-            class="absolute right-3 top-1/2 z-20 grid size-11 -translate-y-1/2 place-items-center rounded-full border border-white/10 bg-space/75 text-foreground shadow-lg shadow-black/30 backdrop-blur-xl transition-all duration-300 hover:border-brand-magenta/45 hover:text-brand-magenta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-magenta sm:right-6"
+            class="absolute right-3 top-1/2 z-20 grid size-11 -translate-y-1/2 place-items-center rounded-full border border-white/10 bg-space/82 text-foreground shadow-lg shadow-black/30 backdrop-blur-sm transition-all duration-300 hover:border-brand-cyan/45 hover:text-brand-cyan focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-cyan sm:right-6"
             aria-label="Imagen siguiente"
             @click="goNextLightbox"
           >
@@ -341,7 +368,7 @@ onBeforeUnmount(() => {
           >
             <figure
               :key="activeLightboxItem.src"
-              class="relative z-10 w-full max-w-6xl overflow-hidden rounded-[1.75rem] border border-brand-violet/20 bg-linear-to-br from-[#18181b]/85 to-space/90 p-3 shadow-2xl shadow-black/50 backdrop-blur-xl sm:p-4"
+              class="premium-card premium-glass relative z-10 w-full max-w-6xl overflow-hidden rounded-[1.75rem] p-3 shadow-2xl shadow-black/50 sm:p-4"
             >
               <div class="relative flex max-h-[78dvh] min-h-[18rem] items-center justify-center overflow-hidden rounded-[1.25rem] bg-black/30">
                 <img
