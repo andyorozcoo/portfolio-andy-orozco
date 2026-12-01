@@ -112,18 +112,18 @@ onBeforeUnmount(() => {
 
 <template>
   <header
-    class="fixed inset-x-0 top-0 z-50 border-b transition-all duration-300"
-    :class="isScrolled ? 'border-white/10 bg-space/95 shadow-lg shadow-black/20' : 'border-white/6 bg-space/88 shadow-sm shadow-black/10'"
+    class="site-header fixed inset-x-0 top-0 z-50"
+    :class="{ 'is-scrolled': isScrolled }"
   >
-    <nav aria-label="Navegación principal" class="mx-auto flex h-16 w-full max-w-5xl items-center px-5 sm:px-6">
+    <nav aria-label="Navegación principal" class="site-nav">
       <a
         href="#inicio"
         aria-label="Andy Orozco, inicio"
-        class="group flex shrink-0 items-center gap-3 focus-visible:rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-cyan"
+        class="nav-identity group"
         @click.prevent="scrollToSection('#inicio')"
       >
-        <span class="relative grid size-10 place-items-center rounded-full border border-white/12 bg-white/5 p-0.5 shadow-lg shadow-brand-cyan/8 transition-transform duration-300 group-hover:scale-105 group-active:scale-[0.98]">
-          <span class="overflow-hidden rounded-full">
+        <span class="nav-avatar">
+          <span class="overflow-hidden rounded-lg">
             <img
               v-if="!avatarUnavailable"
               :src="profileImageSrc"
@@ -139,33 +139,29 @@ onBeforeUnmount(() => {
               AO
             </span>
           </span>
-          <span class="absolute -bottom-0.5 -right-0.5 size-3 rounded-full border-2 border-space bg-brand-cyan motion-safe:animate-[subtle-pulse_2.8s_ease-in-out_infinite]"></span>
         </span>
-        <span class="hidden text-sm font-semibold tracking-wide text-foreground sm:block">
+        <span class="text-sm font-semibold tracking-[-0.02em] text-foreground">
           Andy Orozco Castro
         </span>
       </a>
 
-      <div class="ml-auto hidden items-center gap-4 lg:flex">
+      <div class="ml-auto hidden items-center gap-1 lg:flex">
         <a
           v-for="link in navLinks"
           :key="link.href"
           :href="link.href"
-          class="group relative px-1 py-3 text-sm font-medium transition-colors duration-300"
-          :class="activeSection === link.href.slice(1) ? 'text-brand-cyan' : 'text-muted hover:text-foreground'"
+          class="nav-link"
+          :class="{ 'is-active': activeSection === link.href.slice(1) }"
+          :aria-current="activeSection === link.href.slice(1) ? 'location' : undefined"
           @click.prevent="scrollToSection(link.href)"
         >
           {{ link.label }}
-          <span
-            class="absolute inset-x-0 bottom-1 h-px origin-center bg-linear-to-r from-brand-cyan to-brand-violet transition-transform duration-300"
-            :class="activeSection === link.href.slice(1) ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'"
-          ></span>
         </a>
       </div>
 
       <button
         type="button"
-        class="ml-auto grid size-10 place-items-center rounded-xl border border-white/10 bg-white/4 text-foreground shadow-lg shadow-black/10 transition-colors duration-300 hover:border-brand-cyan/35 hover:text-brand-cyan focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-cyan lg:hidden"
+        class="nav-toggle ml-auto lg:hidden"
         :aria-expanded="isMenuOpen"
         aria-controls="mobile-navigation"
         :aria-label="isMenuOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'"
@@ -191,13 +187,14 @@ onBeforeUnmount(() => {
       <div
         v-if="isMenuOpen"
         id="mobile-navigation"
-        class="border-t border-white/5 bg-space/98 px-5 pb-5 pt-3 shadow-lg shadow-black/20 lg:hidden"
+        class="mobile-nav lg:hidden"
       >
         <div class="mx-auto flex max-w-5xl flex-col">
           <a
             v-for="link in navLinks"
             :key="link.href"
             :href="link.href"
+            :aria-current="activeSection === link.href.slice(1) ? 'location' : undefined"
             class="flex items-center justify-between rounded-lg px-3 py-3 text-sm font-medium transition-colors"
             :class="activeSection === link.href.slice(1) ? 'bg-brand-cyan/10 text-brand-cyan' : 'text-muted hover:bg-white/5 hover:text-foreground'"
             @click.prevent="scrollToSection(link.href)"

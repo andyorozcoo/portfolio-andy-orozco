@@ -1,5 +1,5 @@
 <script setup>
-import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import HeroSection from '../components/sections/HeroSection.vue'
 import MotionReveal from '../components/ui/MotionReveal.vue'
 
@@ -33,12 +33,12 @@ const aboutCards = [
   },
 ]
 
-const projectImageUnavailable = ref(false)
-const projectPreviewIsOpen = ref(false)
+const unavailableProjectImages = ref(new Set())
+const activeProject = ref(null)
 const activeAboutCardId = ref(null)
+let dialogTrigger
 
-const projectImageSrc = `${import.meta.env.BASE_URL}images/optimized/projects/beto-showcase-card.jpg`
-const projectPreviewSrc = `${import.meta.env.BASE_URL}images/optimized/projects/beto-showcase-preview.jpg`
+const projectImagesPath = `${import.meta.env.BASE_URL}images/optimized/projects/`
 const projectUrl = 'https://betoymas.com/'
 
 const projectCards = [
@@ -50,7 +50,8 @@ const projectCards = [
     description:
       'Sistema web desarrollado para centralizar clientes, puntos, recompensas, promociones y dinámicas de fidelización mediante una plataforma moderna y modular.',
     stack: projectStack,
-    imageSrc: projectImageSrc,
+    image: { src: `${projectImagesPath}beto-showcase-card.jpg`, width: 384, height: 900 },
+    preview: { src: `${projectImagesPath}beto-showcase-preview.jpg`, width: 683, height: 1600 },
     url: projectUrl,
     available: true,
   },
@@ -78,25 +79,44 @@ const closeAboutCard = () => {
   activeAboutCardId.value = null
 }
 
-const openProjectPreview = () => {
-  if (!projectImageUnavailable.value) {
-    projectPreviewIsOpen.value = true
-  }
+const openProjectPreview = (project) => {
+  activeProject.value = project
 }
 
 const closeProjectPreview = () => {
-  projectPreviewIsOpen.value = false
+  activeProject.value = null
 }
 
 const handleKeydown = (event) => {
+  if (!activeProject.value && !activeAboutCardId.value) return
   if (event.key === 'Escape') {
     closeAboutCard()
     closeProjectPreview()
   }
+  if (event.key === 'Tab') {
+    const controls = document.querySelector('[data-home-dialog]')?.querySelectorAll('button, a[href]')
+    const first = controls?.[0]
+    const last = controls?.[controls.length - 1]
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault()
+      last?.focus()
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault()
+      first?.focus()
+    }
+  }
 }
 
-watch([projectPreviewIsOpen, activeAboutCardId], ([isProjectOpen, aboutId]) => {
-  document.body.classList.toggle('menu-open', isProjectOpen || Boolean(aboutId))
+watch([activeProject, activeAboutCardId], async ([project, aboutId]) => {
+  const isOpen = Boolean(project || aboutId)
+  document.body.classList.toggle('menu-open', isOpen)
+  if (isOpen) {
+    dialogTrigger = document.activeElement
+    await nextTick()
+    document.querySelector('[data-home-dialog] button')?.focus()
+  } else {
+    dialogTrigger?.focus()
+  }
 })
 
 onMounted(() => {
@@ -113,74 +133,36 @@ onBeforeUnmount(() => {
   <div>
     <HeroSection />
 
-    <section id="sobre-mi" class="section-shell">
-      <div class="section-container">
-        <MotionReveal as="header" class="mx-auto mb-8 max-w-3xl text-center" :y="18" :delay="0.02">
-          <p class="section-eyebrow justify-center">Sobre mí</p>
-          <h2 class="mt-3 text-2xl font-semibold tracking-[-0.03em] text-foreground sm:text-4xl">
-            Más allá del código
-          </h2>
-          <p class="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
-            Formación, reconocimientos y experiencias que han contribuido a mi crecimiento profesional.
-          </p>
-          <p class="mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
-            Soy desarrollador full stack en formación y estudiante de Ingeniería en Sistemas de Información en la
-            Universidad Nacional de Costa Rica.
-          </p>
-          <p class="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
-            Mi trayectoria combina desarrollo de software, trabajo colaborativo, participación universitaria y formación
-            técnica orientada a crear soluciones funcionales y bien estructuradas.
-          </p>
+    <section id="sobre-mi" class="section-shell editorial-section">
+      <div class="section-container formation-layout">
+        <MotionReveal as="header" class="section-heading formation-heading" :y="16" :scale="1">
+          <p class="section-eyebrow">Sobre mí</p>
+          <h2 class="mt-3">Más allá del código</h2>
+          <p class="mt-4 text-muted">Formación, reconocimientos y experiencias que han contribuido a mi crecimiento profesional.</p>
+          <div class="formation-intro">
+            <p>Soy desarrollador full stack en formación y estudiante de Ingeniería en Sistemas de Información en la Universidad Nacional de Costa Rica.</p>
+            <p>Mi trayectoria combina desarrollo de software, trabajo colaborativo, participación universitaria y formación técnica orientada a crear soluciones funcionales y bien estructuradas.</p>
+          </div>
         </MotionReveal>
-
-        <div class="relative mx-auto mt-8 max-w-4xl">
-          <div class="absolute left-4 top-4 bottom-4 w-px bg-linear-to-b from-brand-cyan/60 via-brand-violet/35 to-transparent md:left-1/2 md:-translate-x-1/2"></div>
-
-          <div class="space-y-5">
-            <MotionReveal
-              v-for="(card, index) in aboutCards"
-              :key="card.id"
-              as="article"
-              class="relative grid gap-4 pl-10 md:grid-cols-[1fr_3rem_1fr] md:items-center md:pl-0"
-              :delay="0.14 + index * 0.1"
-              :x="index % 2 === 0 ? -16 : 16"
-            >
-              <div
-                class="absolute left-4 top-5 z-10 size-3 -translate-x-1/2 rounded-full border border-brand-cyan/60 bg-brand-cyan shadow-lg shadow-brand-cyan/30 motion-safe:animate-[subtle-pulse_2.8s_ease-in-out_infinite] md:left-1/2"
-              ></div>
-
+        <ol class="formation-list">
+          <MotionReveal v-for="(card, index) in aboutCards" :key="card.id" as="li" class="formation-milestone" :delay="index * 0.06" :y="18" :scale="1">
+            <div class="formation-node" aria-hidden="true"></div>
+            <time class="formation-year" :datetime="card.year">{{ card.year }}</time>
+            <article class="formation-entry">
+              <h3 class="text-xl font-semibold tracking-tight">{{ card.title }}</h3>
+              <p class="mt-2.5 text-base leading-relaxed text-muted">{{ card.description }}</p>
               <button
                 type="button"
-                class="premium-card group rounded-2xl p-5 text-left transition-all duration-300 hover:-translate-y-1 hover:border-brand-cyan/25 hover:shadow-brand-cyan/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-cyan md:col-span-1"
-                :class="index % 2 === 0 ? 'md:col-start-1' : 'md:col-start-3'"
-                :aria-label="`Abrir evidencia de ${card.title}`"
+                class="text-link formation-evidence"
+                aria-haspopup="dialog"
+                :aria-label="`Ver evidencia de ${card.title}`"
                 @click="openAboutCard(card.id)"
               >
-                <div class="mb-4 flex items-center justify-between gap-3">
-                  <span class="rounded-full border border-brand-cyan/20 bg-brand-cyan/8 px-3 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-brand-cyan">
-                    {{ card.year }}
-                  </span>
-                  <span class="h-px flex-1 bg-linear-to-r from-brand-cyan/35 to-transparent"></span>
-                </div>
-                <h3 class="text-base font-semibold text-foreground">{{ card.title }}</h3>
-                <p class="mt-3 text-sm leading-relaxed text-muted">{{ card.description }}</p>
-                <span class="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-brand-cyan transition-colors duration-300 group-hover:text-foreground">
-                  Ver evidencia
-                  <svg viewBox="0 0 24 24" class="size-3.5 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="1.8">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M9 7h8v8" />
-                  </svg>
-                </span>
+                Ver evidencia
               </button>
-
-              <div
-                class="hidden text-sm font-semibold text-brand-cyan md:block"
-                :class="index % 2 === 0 ? 'md:col-start-3' : 'md:col-start-1 md:row-start-1 md:text-right'"
-              >
-                {{ card.year }}
-              </div>
-            </MotionReveal>
-          </div>
-        </div>
+            </article>
+          </MotionReveal>
+        </ol>
       </div>
 
       <Teleport to="body">
@@ -194,7 +176,8 @@ onBeforeUnmount(() => {
         >
           <div
             v-if="activeAboutCard"
-            class="fixed inset-0 z-[90] grid place-items-center bg-space/88 p-4 backdrop-blur-xl"
+            data-home-dialog
+            class="editorial-dialog fixed inset-0 z-[90] grid place-items-center p-4"
             role="dialog"
             aria-modal="true"
             :aria-label="activeAboutCard.title"
@@ -202,7 +185,7 @@ onBeforeUnmount(() => {
           >
             <button
               type="button"
-              class="absolute right-4 top-4 z-20 grid size-10 place-items-center rounded-full border border-white/10 bg-surface text-foreground transition-all duration-300 hover:-translate-y-0.5 hover:border-brand-cyan/40 hover:text-brand-cyan"
+              class="absolute right-4 top-4 z-20 grid size-11 place-items-center rounded-xl border border-line bg-surface text-foreground transition-all duration-300 hover:-translate-y-0.5 hover:border-brand-cyan/40 hover:text-brand-cyan"
               aria-label="Cerrar evidencia"
               @click="closeAboutCard"
             >
@@ -214,10 +197,10 @@ onBeforeUnmount(() => {
             <Transition
               appear
               enter-active-class="transition duration-300 ease-out"
-              enter-from-class="translate-y-3 opacity-0 scale-[0.98] blur-sm"
-              enter-to-class="translate-y-0 opacity-100 scale-100 blur-0"
+              enter-from-class="translate-y-3 opacity-0 scale-[0.98]"
+              enter-to-class="translate-y-0 opacity-100 scale-100"
             >
-              <article class="premium-card premium-glass relative w-full max-w-2xl overflow-hidden rounded-3xl p-5 shadow-2xl shadow-black/50 sm:p-6">
+              <article class="premium-card dialog-content relative w-full max-w-2xl rounded-2xl p-5 sm:p-8">
                 <div class="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-brand-cyan/55 to-transparent"></div>
                 <p class="text-xs font-semibold uppercase tracking-[0.24em] text-brand-cyan">{{ activeAboutCard.year }}</p>
                 <h3 class="mt-3 text-xl font-semibold text-foreground">{{ activeAboutCard.title }}</h3>
@@ -240,9 +223,9 @@ onBeforeUnmount(() => {
 
     <ExperienceSection />
 
-    <section id="proyecto" class="section-shell">
+    <section id="proyecto" class="section-shell editorial-section">
       <div class="section-container">
-        <MotionReveal as="header" class="mb-7 max-w-2xl" :x="-12" :delay="0.02">
+        <MotionReveal as="header" class="section-heading mb-8" :y="16" :scale="1" :delay="0.02">
           <p class="section-eyebrow">Proyecto principal</p>
           <h2 class="mt-3 text-2xl font-semibold tracking-[-0.03em] text-foreground sm:text-4xl">Beto y Más</h2>
           <p class="mt-3 text-sm leading-relaxed text-muted sm:text-base">
@@ -250,33 +233,40 @@ onBeforeUnmount(() => {
           </p>
         </MotionReveal>
 
-        <div class="grid gap-5 lg:grid-cols-2 lg:gap-6">
+        <div class="project-list">
           <MotionReveal
             v-for="(project, index) in projectCards"
             :key="project.id"
             as="article"
-            class="premium-card mx-auto flex h-full w-full max-w-xl flex-col overflow-hidden rounded-3xl transition-all duration-300 hover:-translate-y-1 hover:border-brand-cyan/25 hover:shadow-brand-cyan/10 lg:max-w-none"
+            class="project-card"
+            :class="{ 'is-pending': !project.available }"
             :delay="0.1 + index * 0.08"
-            :y="26"
+            :y="16"
+            :scale="1"
           >
-            <div class="relative h-40 overflow-hidden bg-space/70 sm:h-48">
+            <div v-if="project.available" class="project-media">
               <button
-                v-if="project.available && !projectImageUnavailable"
+                v-if="project.image && project.preview && !unavailableProjectImages.has(project.id)"
                 type="button"
-                class="group/preview h-full w-full cursor-zoom-in overflow-hidden text-left focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-brand-cyan"
+                class="project-preview"
+                aria-haspopup="dialog"
                 :aria-label="`Abrir vista previa de ${project.title}`"
-                @click="openProjectPreview"
+                @click="openProjectPreview(project)"
               >
                 <img
-                  :src="project.imageSrc"
+                  :src="project.image.src"
                   :alt="`Vista previa de ${project.title}`"
-                  width="384"
-                  height="900"
-                  class="h-full w-full object-cover object-top transition-transform duration-700 group-hover/preview:scale-[1.04]"
+                  :width="project.image.width"
+                  :height="project.image.height"
                   loading="lazy"
                   decoding="async"
-                  @error="projectImageUnavailable = true"
+                  @error="unavailableProjectImages.add(project.id)"
                 />
+                <span class="project-preview-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" />
+                  </svg>
+                </span>
               </button>
               <div v-else class="grid h-full place-items-center p-6 text-center">
                 <div>
@@ -284,76 +274,62 @@ onBeforeUnmount(() => {
                   <p class="mt-2 text-sm text-muted">{{ project.subtitle }}</p>
                 </div>
               </div>
-              <div class="absolute inset-0 bg-linear-to-t from-space/80 via-space/10 to-transparent"></div>
             </div>
 
-            <div class="relative flex flex-1 flex-col px-5 pb-6 pt-0 sm:px-6 sm:pb-7">
-              <div class="-mt-5 flex justify-end">
+            <div class="project-body">
+              <div class="project-launch">
                 <a
                   v-if="project.available"
                   :href="project.url"
                   target="_blank"
                   rel="noopener noreferrer"
                   :aria-label="`Abrir ${project.title}`"
-                  class="grid size-10 place-items-center rounded-xl border border-white/10 bg-space/90 text-muted transition-all duration-300 hover:-translate-y-0.5 hover:border-brand-cyan/35 hover:text-brand-cyan active:scale-[0.98]"
+                  class="grid size-11 place-items-center rounded-xl border border-line bg-space text-muted transition-colors duration-200 hover:text-brand-blue"
                 >
                   <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M9 7h8v8" />
                   </svg>
                 </a>
-                <span
-                  v-else
-                  class="grid size-10 place-items-center rounded-xl border border-white/10 bg-space/90 text-muted/70"
-                  aria-hidden="true"
-                >
-                  <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2" />
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                  </svg>
-                </span>
               </div>
 
-              <div class="mt-4">
+              <div class="project-heading">
                 <h3 class="text-2xl font-semibold text-foreground">{{ project.title }}</h3>
                 <p class="mt-1 text-sm font-semibold text-brand-cyan">
                   {{ project.subtitle }}
                 </p>
-                <p class="mt-2 text-xs font-medium uppercase tracking-[0.22em] text-muted">Rol · {{ project.role }}</p>
+                <p class="editorial-meta mt-3 text-muted">Rol · {{ project.role }}</p>
               </div>
 
-              <p class="mt-5 text-sm leading-relaxed text-muted sm:text-base">
+              <p class="project-description mt-5 text-base leading-relaxed text-muted">
                 {{ project.description }}
               </p>
 
-              <div class="mt-5">
-                <p class="mb-3 text-center text-xs font-semibold uppercase tracking-[0.24em] text-muted">Stack</p>
-                <div class="flex flex-wrap justify-center gap-2">
+              <div class="project-stack mt-5">
+                <p class="editorial-meta mb-3 text-muted">Stack</p>
+                <div class="flex flex-wrap gap-2">
                   <span
                     v-for="item in project.stack"
                     :key="`${project.id}-${item}`"
-                    class="premium-pill rounded-lg px-3 py-1.5 text-xs font-semibold transition-all duration-300 hover:-translate-y-0.5 hover:border-brand-cyan/35 hover:text-brand-cyan"
+                    class="premium-pill rounded-lg px-3 py-1.5 text-sm"
                   >
                     {{ item }}
                   </span>
                 </div>
               </div>
 
-              <div class="mt-auto border-t border-white/8 pt-5">
+              <div class="project-actions">
                 <a
                   v-if="project.available"
                   :href="project.url"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="premium-button-primary group inline-flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition-all duration-300 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-cyan"
+                  class="premium-button-primary"
                 >
                   Ver proyecto
-                  <svg viewBox="0 0 24 24" class="size-4 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="1.8">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M9 7h8v8" />
-                  </svg>
                 </a>
                 <span
                   v-else
-                  class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-brand-cyan/15 bg-brand-cyan/8 px-5 py-3 text-sm font-semibold text-muted"
+                  class="editorial-meta text-brand-blue"
                 >
                   En desarrollo
                 </span>
@@ -372,18 +348,18 @@ onBeforeUnmount(() => {
             leave-to-class="opacity-0"
           >
             <div
-              v-if="projectPreviewIsOpen"
-              class="fixed inset-0 z-[90] grid place-items-center bg-space/88 p-4 backdrop-blur-xl"
+              v-if="activeProject"
+              data-home-dialog
+              class="editorial-dialog fixed inset-0 z-[90] grid place-items-center p-4"
               role="dialog"
               aria-modal="true"
-              aria-label="Vista previa del proyecto Beto y Más"
+              :aria-label="`Vista previa del proyecto ${activeProject.title}`"
               @click.self="closeProjectPreview"
             >
-              <div class="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(34,211,238,0.18),transparent_32%),radial-gradient(circle_at_70%_80%,rgba(139,92,246,0.14),transparent_30%)]"></div>
 
               <button
                 type="button"
-                class="absolute right-4 top-4 z-20 grid size-10 place-items-center rounded-full border border-white/10 bg-surface text-foreground transition-all duration-300 hover:-translate-y-0.5 hover:border-brand-cyan/40 hover:text-brand-cyan"
+                class="absolute right-4 top-4 z-20 grid size-11 place-items-center rounded-xl border border-line bg-surface text-foreground transition-all duration-300 hover:-translate-y-0.5 hover:border-brand-cyan/40 hover:text-brand-cyan"
                 aria-label="Cerrar vista previa"
                 @click="closeProjectPreview"
               >
@@ -395,20 +371,20 @@ onBeforeUnmount(() => {
               <Transition
                 appear
                 enter-active-class="transition duration-300 ease-out"
-                enter-from-class="translate-y-3 opacity-0 scale-[0.98] blur-sm"
-                enter-to-class="translate-y-0 opacity-100 scale-100 blur-0"
+                enter-from-class="translate-y-3 opacity-0 scale-[0.98]"
+                enter-to-class="translate-y-0 opacity-100 scale-100"
               >
-                <figure class="premium-card premium-glass relative z-10 w-full max-w-5xl overflow-hidden rounded-3xl p-3 shadow-2xl shadow-black/50">
+                <figure class="premium-card dialog-content relative z-10 w-full max-w-5xl rounded-2xl p-3">
                   <img
-                    :src="projectPreviewSrc"
-                    alt="Vista ampliada del proyecto Beto y Más"
-                    width="683"
-                    height="1600"
-                    class="max-h-[76dvh] w-full rounded-2xl object-contain"
+                    :src="activeProject.preview.src"
+                    :alt="`Vista ampliada del proyecto ${activeProject.title}`"
+                    :width="activeProject.preview.width"
+                    :height="activeProject.preview.height"
+                    class="mx-auto h-auto max-h-[calc(100dvh-13rem)] w-auto max-w-full rounded-xl object-contain"
                     decoding="async"
                   />
                   <figcaption class="px-2 py-3">
-                    <p class="font-semibold text-foreground">Beto y Más</p>
+                    <p class="font-semibold text-foreground">{{ activeProject.title }}</p>
                     <p class="mt-1 text-sm text-muted">Vista previa del proyecto real.</p>
                   </figcaption>
                 </figure>

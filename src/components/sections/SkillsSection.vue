@@ -9,12 +9,24 @@ const activeCategoryId = ref(skillCategories[0].id)
 const activeCategory = computed(() => {
   return skillCategories.find((category) => category.id === activeCategoryId.value)
 })
+const handleTabKeydown = (event, id) => {
+  const index = skillCategories.findIndex((category) => category.id === id)
+  let nextIndex
+  if (event.key === 'ArrowRight') nextIndex = (index + 1) % skillCategories.length
+  else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + skillCategories.length) % skillCategories.length
+  else if (event.key === 'Home') nextIndex = 0
+  else if (event.key === 'End') nextIndex = skillCategories.length - 1
+  else return
+  event.preventDefault()
+  activeCategoryId.value = skillCategories[nextIndex].id
+  document.getElementById('skills-tab-' + activeCategoryId.value)?.focus()
+}
 </script>
 
 <template>
-  <section id="habilidades" class="section-shell">
+  <section id="habilidades" class="section-shell editorial-section skills-section">
     <div class="section-container">
-      <MotionReveal as="header" class="mb-7 max-w-2xl">
+      <MotionReveal as="header" class="section-heading mb-8" :y="16" :scale="1">
         <p class="section-eyebrow">Stack</p>
         <h2 class="mt-3 text-2xl font-semibold tracking-[-0.03em] text-foreground sm:text-4xl">
           Habilidades técnicas
@@ -24,8 +36,8 @@ const activeCategory = computed(() => {
         </p>
       </MotionReveal>
 
-      <MotionReveal class="-mx-5 overflow-x-auto overscroll-x-contain px-5 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" :delay="0.08">
-        <div class="flex min-w-max gap-2" role="tablist" aria-label="Categorías de habilidades">
+      <MotionReveal class="skills-bento" :delay="0.06" :y="12" :scale="1">
+        <div class="skills-tabs" role="tablist" aria-label="Categorías de habilidades">
           <button
             v-for="category in skillCategories"
             :id="`skills-tab-${category.id}`"
@@ -33,44 +45,41 @@ const activeCategory = computed(() => {
             type="button"
             role="tab"
             :aria-selected="activeCategoryId === category.id"
-            :aria-controls="`skills-panel-${category.id}`"
-            class="rounded-full border px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-cyan sm:text-sm"
-            :class="
-              activeCategoryId === category.id
-                ? 'border-brand-cyan bg-brand-cyan text-space shadow-lg shadow-brand-cyan/15'
-                : 'border-white/10 bg-surface/75 text-muted hover:border-brand-cyan/35 hover:bg-white/4 hover:text-foreground'
-            "
+            aria-controls="skills-panel"
+            class="skill-tab"
+            :class="{ 'is-active': activeCategoryId === category.id }"
+            :tabindex="activeCategoryId === category.id ? 0 : -1"
+            @keydown="handleTabKeydown($event, category.id)"
             @click="activeCategoryId = category.id"
           >
-            {{ category.label }}
+            <span>{{ category.label }}</span>
+            <span class="skill-tab-mark" aria-hidden="true">{{ activeCategoryId === category.id ? '−' : '+' }}</span>
           </button>
         </div>
-      </MotionReveal>
-
-      <div class="mt-5">
-        <Transition
-          mode="out-in"
-          enter-active-class="transition duration-250 ease-out"
-          enter-from-class="translate-y-2 opacity-0"
-          enter-to-class="translate-y-0 opacity-100"
-          leave-active-class="transition duration-150 ease-in"
-          leave-from-class="translate-y-0 opacity-100"
-          leave-to-class="-translate-y-1 opacity-0"
-        >
-          <div
-            :id="`skills-panel-${activeCategory.id}`"
-            :key="activeCategory.id"
-            role="tabpanel"
-            :aria-labelledby="`skills-tab-${activeCategory.id}`"
+        <div id="skills-panel" class="skills-panel" role="tabpanel" tabindex="0" :aria-labelledby="`skills-tab-${activeCategory.id}`">
+          <Transition
+            mode="out-in"
+            enter-active-class="transition duration-250 ease-out"
+            enter-from-class="translate-y-2 opacity-0"
+            enter-to-class="translate-y-0 opacity-100"
+            leave-active-class="transition duration-150 ease-in"
+            leave-from-class="translate-y-0 opacity-100"
+            leave-to-class="-translate-y-1 opacity-0"
           >
-            <p class="mb-4 max-w-2xl text-sm leading-relaxed text-muted">{{ activeCategory.description }}</p>
+            <div
+              :key="activeCategory.id"
+              class="skills-panel-content"
+            >
+              <h3 class="text-2xl font-semibold tracking-tight">{{ activeCategory.label }}</h3>
+              <p class="mt-2 mb-5 max-w-xl text-base leading-relaxed text-muted">{{ activeCategory.description }}</p>
 
-            <div class="grid grid-cols-3 gap-2.5 sm:grid-cols-4 md:grid-cols-6">
-              <SkillCard v-for="skill in activeCategory.skills" :key="skill.name" :skill="skill" />
+              <div class="skills-grid">
+                <SkillCard v-for="skill in activeCategory.skills" :key="skill.name" :skill="skill" />
+              </div>
             </div>
-          </div>
-        </Transition>
-      </div>
+          </Transition>
+        </div>
+      </MotionReveal>
     </div>
   </section>
 </template>
