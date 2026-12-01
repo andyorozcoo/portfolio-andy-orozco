@@ -1,13 +1,14 @@
 <script setup>
+import { RouterLink } from 'vue-router'
 import TypingTerminal from '../ui/TypingTerminal.vue'
 </script>
 
 <template>
-  <section id="inicio" class="hero-shell scroll-mt-20">
+  <section id="inicio" class="hero-shell scroll-mt-20" tabindex="-1" aria-labelledby="hero-heading">
     <div class="hero-grid section-container">
       <div class="hero-copy motion-safe:animate-[hero-rise_600ms_ease-out_both]">
         <p class="hero-role">Full Stack Developer</p>
-        <h1 class="hero-title">
+        <h1 id="hero-heading" class="hero-title">
           Andy Orozco Castro
         </h1>
 
@@ -23,12 +24,13 @@ import TypingTerminal from '../ui/TypingTerminal.vue'
         </div>
 
         <div class="hero-actions">
-          <a
-            href="#contacto"
+          <RouterLink
+            :to="{ path: '/', hash: '#contacto' }"
+            aria-current-value="false"
             class="premium-button-primary"
           >
             Contactarme
-          </a>
+          </RouterLink>
           <a
             href="/files/cv-andy-orozco.pdf"
             download

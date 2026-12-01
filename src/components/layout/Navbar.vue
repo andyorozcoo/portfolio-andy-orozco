@@ -1,44 +1,40 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
+
+const route = useRoute()
 
 const navLinks = [
-  { href: '#sobre-mi', label: 'Sobre mí' },
   { href: '#experiencia', label: 'Experiencia' },
-  { href: '#proyecto', label: 'Proyecto' },
+  { href: '#proyecto', label: 'Proyectos' },
   { href: '#habilidades', label: 'Habilidades' },
+  { href: '#sobre-mi', label: 'Sobre mí' },
   { href: '#contacto', label: 'Contacto' },
 ]
 
 const isMenuOpen = ref(false)
+const menuToggle = ref(null)
 const activeSection = ref('inicio')
 const avatarUnavailable = ref(false)
 const isScrolled = ref(false)
 const profileImageSrc = `${import.meta.env.BASE_URL}images/optimized/profile/profile-main-avatar.jpg`
 let observer
-let sectionMutationObserver
-const observedSectionIds = new Set()
 
 const closeMenu = () => {
   isMenuOpen.value = false
 }
 
-const scrollToSection = (href) => {
-  closeMenu()
-
-  const target = document.querySelector(href)
-
-  if (!target) {
-    return
+const closeMenuOnLink = (event) => {
+  if (event.button === 0 && !event.metaKey && !event.altKey && !event.ctrlKey && !event.shiftKey) {
+    if (isMenuOpen.value) menuToggle.value?.focus({ preventScroll: true })
+    closeMenu()
   }
-
-  const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
-  target.scrollIntoView({ behavior, block: 'start' })
-  history.replaceState(null, '', href)
 }
 
 const closeWithEscape = (event) => {
-  if (event.key === 'Escape') {
+  if (event.key === 'Escape' && isMenuOpen.value) {
     closeMenu()
+    menuToggle.value?.focus({ preventScroll: true })
   }
 }
 
@@ -52,23 +48,26 @@ const updateScrollState = () => {
   isScrolled.value = window.scrollY > 12
 }
 
-const observeAvailableSections = () => {
-  navLinks.forEach((link) => {
-    const section = document.querySelector(link.href)
+const observeSections = () => {
+  if (!observer) return
 
-    if (section && !observedSectionIds.has(section.id)) {
-      observer.observe(section)
-      observedSectionIds.add(section.id)
-    }
-  })
-
-  if (observedSectionIds.size === navLinks.length) {
-    sectionMutationObserver?.disconnect()
+  observer.disconnect()
+  for (const hash of ['#inicio', ...navLinks.map((link) => link.href)]) {
+    const section = document.getElementById(hash.slice(1))
+    if (section) observer.observe(section)
   }
 }
 
 watch(isMenuOpen, (isOpen) => {
   document.body.classList.toggle('menu-open', isOpen)
+})
+
+watch(() => route.name, observeSections, { flush: 'post' })
+watch(() => route.fullPath, () => {
+  if (isMenuOpen.value) {
+    closeMenu()
+    menuToggle.value?.focus({ preventScroll: true })
+  }
 })
 
 onMounted(() => {
@@ -88,15 +87,12 @@ onMounted(() => {
       }
     },
     {
-      rootMargin: '-22% 0px -58% 0px',
-      threshold: [0.16, 0.32, 0.5],
+      rootMargin: '-72px 0px 0px 0px',
+      threshold: [0, 0.16, 0.32, 0.5],
     },
   )
 
-  observeAvailableSections()
-
-  sectionMutationObserver = new MutationObserver(observeAvailableSections)
-  sectionMutationObserver.observe(document.body, { childList: true, subtree: true })
+  observeSections()
 })
 
 onBeforeUnmount(() => {
@@ -104,8 +100,6 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize', closeMenuOnDesktop)
   window.removeEventListener('scroll', updateScrollState)
   observer?.disconnect()
-  sectionMutationObserver?.disconnect()
-  observedSectionIds.clear()
   document.body.classList.remove('menu-open')
 })
 </script>
@@ -116,18 +110,19 @@ onBeforeUnmount(() => {
     :class="{ 'is-scrolled': isScrolled }"
   >
     <nav aria-label="Navegación principal" class="site-nav">
-      <a
-        href="#inicio"
-        aria-label="Andy Orozco, inicio"
+      <RouterLink
+        :to="{ path: '/', hash: '#inicio' }"
+        aria-label="Andy Orozco Castro, inicio"
+        :aria-current="activeSection === 'inicio' ? 'location' : 'false'"
         class="nav-identity group"
-        @click.prevent="scrollToSection('#inicio')"
+        @click="closeMenuOnLink"
       >
         <span class="nav-avatar">
           <span class="overflow-hidden rounded-lg">
             <img
               v-if="!avatarUnavailable"
               :src="profileImageSrc"
-              alt="Andy Orozco"
+              alt=""
               width="36"
               height="36"
               class="size-9 object-cover object-[center_28%]"
@@ -143,23 +138,23 @@ onBeforeUnmount(() => {
         <span class="text-sm font-semibold tracking-[-0.02em] text-foreground">
           Andy Orozco Castro
         </span>
-      </a>
+      </RouterLink>
 
       <div class="ml-auto hidden items-center gap-1 lg:flex">
-        <a
+        <RouterLink
           v-for="link in navLinks"
           :key="link.href"
-          :href="link.href"
+          :to="{ path: '/', hash: link.href }"
           class="nav-link"
           :class="{ 'is-active': activeSection === link.href.slice(1) }"
-          :aria-current="activeSection === link.href.slice(1) ? 'location' : undefined"
-          @click.prevent="scrollToSection(link.href)"
+          :aria-current="activeSection === link.href.slice(1) ? 'location' : 'false'"
         >
           {{ link.label }}
-        </a>
+        </RouterLink>
       </div>
 
       <button
+        ref="menuToggle"
         type="button"
         class="nav-toggle ml-auto lg:hidden"
         :aria-expanded="isMenuOpen"
@@ -185,23 +180,23 @@ onBeforeUnmount(() => {
       leave-to-class="-translate-y-2 opacity-0"
     >
       <div
-        v-if="isMenuOpen"
+        v-show="isMenuOpen"
         id="mobile-navigation"
         class="mobile-nav lg:hidden"
       >
         <div class="mx-auto flex max-w-5xl flex-col">
-          <a
+          <RouterLink
             v-for="link in navLinks"
             :key="link.href"
-            :href="link.href"
-            :aria-current="activeSection === link.href.slice(1) ? 'location' : undefined"
+            :to="{ path: '/', hash: link.href }"
+            :aria-current="activeSection === link.href.slice(1) ? 'location' : 'false'"
             class="flex items-center justify-between rounded-lg px-3 py-3 text-sm font-medium transition-colors"
             :class="activeSection === link.href.slice(1) ? 'bg-brand-cyan/10 text-brand-cyan' : 'text-muted hover:bg-white/5 hover:text-foreground'"
-            @click.prevent="scrollToSection(link.href)"
+            @click="closeMenuOnLink"
           >
             {{ link.label }}
-          <span v-if="activeSection === link.href.slice(1)" class="size-1.5 rounded-full bg-brand-cyan"></span>
-          </a>
+            <span v-if="activeSection === link.href.slice(1)" class="size-1.5 rounded-full bg-brand-cyan"></span>
+          </RouterLink>
         </div>
       </div>
     </Transition>

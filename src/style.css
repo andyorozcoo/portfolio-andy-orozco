@@ -38,10 +38,6 @@
   box-sizing: border-box;
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
 body {
   min-width: 320px;
   min-height: 100vh;
@@ -74,6 +70,11 @@ a {
   outline: 2px solid var(--color-brand-blue);
   outline-offset: 4px;
   border-radius: var(--radius-control);
+}
+
+:where(section[tabindex="-1"]):focus-visible {
+  outline: 2px solid var(--color-brand-blue);
+  outline-offset: -2px;
 }
 
 button,
@@ -538,20 +539,12 @@ article {
   padding: clamp(1rem, 2.6vw, 1.5rem);
 }
 
-.project-heading { padding-inline-end: 3rem; }
-.project-launch {
-  position: absolute;
-  inset-block-start: clamp(1rem, 2.6vw, 1.5rem);
-  inset-inline-end: clamp(1rem, 2.6vw, 1.5rem);
-}
-
 .project-actions { margin-top: auto; padding-top: 1.25rem; }
 .project-card.is-pending {
   align-self: start;
   border-style: dashed;
   background: linear-gradient(135deg, var(--color-surface), var(--color-space) 75%);
 }
-.project-card.is-pending .project-heading { padding-inline-end: 0; }
 
 .skills-bento { display: grid; gap: 0.75rem; }
 

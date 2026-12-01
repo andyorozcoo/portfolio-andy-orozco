@@ -1,7 +1,14 @@
 <script setup>
-import { defineAsyncComponent } from 'vue'
+import { defineAsyncComponent, ref } from 'vue'
 
-const ImageCarousel = defineAsyncComponent(() => import('./ImageCarousel.vue'))
+const galleryPending = ref(true)
+const ImageCarousel = defineAsyncComponent({
+  loader: () => import('./ImageCarousel.vue'),
+  onError(_error, _retry, fail) {
+    galleryPending.value = false
+    fail()
+  },
+})
 
 defineProps({
   experience: {
@@ -84,7 +91,7 @@ defineProps({
       </div>
     </div>
 
-    <div v-if="experience.gallery?.length" class="experience-gallery">
+    <div v-if="experience.gallery?.length" class="experience-gallery" :data-scroll-pending="galleryPending ? '' : null">
       <div class="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p class="editorial-meta text-brand-cyan">Vida universitaria</p>
@@ -93,7 +100,7 @@ defineProps({
         <p class="text-sm text-muted">Galería de participación y trabajo en equipo</p>
       </div>
 
-      <ImageCarousel :items="experience.gallery" />
+      <ImageCarousel :items="experience.gallery" @vue:mounted="galleryPending = false" />
     </div>
   </article>
 </template>
