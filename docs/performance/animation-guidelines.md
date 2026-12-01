@@ -1,0 +1,7 @@
+# Validación de animaciones — PP-9
+
+- **PP-34:** El fondo utiliza capas CSS estáticas. La terminal detiene su escritura fuera del viewport y muestra el contenido completo con `prefers-reduced-motion: reduce`. Las revelaciones y las reglas CSS existentes también contemplan esa preferencia. No se modificaron estos efectos.
+- **PP-35:** La barra de progreso agrupa las actualizaciones por fotograma; el carrusel evita avanzar automáticamente fuera del viewport, con la pestaña oculta o con movimiento reducido. Las anclas del menú y las redirecciones del router ahora consultan la preferencia al desplazarse: usan movimiento inmediato cuando está activa y suave en los demás casos. Se conservan anclas, cierre del menú móvil y actualización del historial.
+- **Criterio para el rediseño:** conservar animaciones que aporten orientación o respuesta a una interacción; priorizar `transform` y `opacity`, respetar movimiento reducido y comprobar en una traza el coste de cualquier efecto continuo o animación de propiedades que requieran layout o paint. Mantener un efecto existente salvo que una medición o un fallo reproducible justifique cambiarlo.
+
+La línea base de PP-7 registró fotogramas problemáticos sin atribuirlos a un componente concreto. Queda pendiente validar manualmente el desplazamiento con ambas preferencias, el menú móvil y las rutas con ancla; también comparar trazas antes de atribuir coste a una animación.

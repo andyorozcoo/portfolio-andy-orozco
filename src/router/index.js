@@ -19,7 +19,8 @@ const router = createRouter({
   routes,
   scrollBehavior(to) {
     if (to.hash) {
-      return { el: to.hash, top: 88, behavior: 'smooth' }
+      const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+      return { el: to.hash, top: 88, behavior }
     }
 
     return { top: 0 }
