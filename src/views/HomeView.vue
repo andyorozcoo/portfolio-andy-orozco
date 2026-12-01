@@ -145,7 +145,7 @@ onBeforeUnmount(() => {
 
     <section
       id="experiencia"
-      class="section-shell editorial-section experience-section"
+      class="section-shell editorial-section"
       tabindex="-1"
       aria-label="Experiencia"
       :data-scroll-pending="pendingSections.has('experiencia') ? '' : null"
