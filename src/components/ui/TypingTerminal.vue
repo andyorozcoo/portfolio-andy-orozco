@@ -2,11 +2,15 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 
 const code = `const developer = {
-  name: "Andy Orozco",
-  role: "Full Stack Developer",
-  stack: ["Laravel", "Vue", "MySQL"],
-  available: true
-}`
+  role: "Backend & Full Stack",
+  stack: [
+    "Laravel", "ASP.NET Core",
+    "Vue.js", "SQL"
+  ],
+  tools: ["Docker", "Git"],
+  focus: "Software Architecture",
+  openToWork: true
+};`
 
 const typedCode = ref('')
 const isComplete = ref(false)
@@ -109,10 +113,15 @@ onBeforeUnmount(() => {
       <span class="font-mono text-brand-cyan" aria-hidden="true">{ }</span>
     </div>
 
-    <pre class="terminal-code"><code>{{ typedCode }}</code><span
-      v-if="!reduceMotion"
-      class="ml-0.5 inline-block h-3.5 w-1 translate-y-0.5 animate-pulse bg-brand-cyan align-middle"
-      :class="isComplete ? 'opacity-70' : 'opacity-100'"
-    ></span></pre>
+    <!-- Keep the complete text in the layout while the visible text is typed. -->
+    <div class="grid grid-cols-1">
+      <pre class="terminal-code invisible col-start-1 row-start-1" aria-hidden="true"><code>{{ code }}</code></pre>
+      <pre class="terminal-code col-start-1 row-start-1"><code>{{ typedCode }}</code><span
+        v-if="!reduceMotion"
+        class="ml-0.5 inline-block h-3.5 w-1 translate-y-0.5 animate-pulse bg-brand-cyan align-middle"
+        :class="isComplete ? 'opacity-70' : 'opacity-100'"
+        aria-hidden="true"
+      ></span></pre>
+    </div>
   </div>
 </template>
