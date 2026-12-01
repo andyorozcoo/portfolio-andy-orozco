@@ -264,6 +264,8 @@ onBeforeUnmount(() => {
           <img
             :src="item.src"
             :alt="item.alt"
+            :width="item.width"
+            :height="item.height"
             class="h-full w-full object-cover object-center transition-transform duration-500 group-hover/photo:scale-105"
             loading="lazy"
             decoding="async"
@@ -374,6 +376,8 @@ onBeforeUnmount(() => {
                 <img
                   :src="activeLightboxItem.src"
                   :alt="activeLightboxItem.alt"
+                  :width="activeLightboxItem.width"
+                  :height="activeLightboxItem.height"
                   class="max-h-[78dvh] w-full object-contain"
                   decoding="async"
                 />
