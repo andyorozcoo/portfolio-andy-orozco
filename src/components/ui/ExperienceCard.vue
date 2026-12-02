@@ -1,5 +1,6 @@
 <script setup>
-import { defineAsyncComponent, ref } from 'vue'
+import { computed, defineAsyncComponent, ref } from 'vue'
+import MotionReveal from './MotionReveal.vue'
 
 const galleryPending = ref(true)
 const ImageCarousel = defineAsyncComponent({
@@ -10,97 +11,105 @@ const ImageCarousel = defineAsyncComponent({
   },
 })
 
-defineProps({
+const props = defineProps({
   experience: {
     type: Object,
     required: true,
   },
 })
+
+const contributions = computed(() => (props.experience.contributions ?? []).map(({ title, description, emphasis }) => {
+  const start = emphasis ? description.indexOf(emphasis) : -1
+  if (start < 0) return { title, before: description }
+
+  return {
+    title,
+    before: description.slice(0, start),
+    emphasis,
+    after: description.slice(start + emphasis.length),
+  }
+}))
 </script>
 
 <template>
-  <article
-    class="experience-entry"
-  >
-    <div class="experience-summary">
-      <div class="flex flex-col gap-4">
-        <div class="flex min-w-0 items-start gap-4">
-          <div
-            class="experience-symbol" aria-hidden="true"
+  <article class="experience-entry">
+    <header class="experience-summary">
+      <div>
+        <h3 class="experience-organization font-semibold tracking-tight text-foreground">
+          {{ experience.organization }}
+        </h3>
+        <p class="experience-role text-base leading-relaxed text-muted">
+          {{ experience.role }} — {{ experience.area }}
+        </p>
+      </div>
+      <span class="editorial-meta experience-period text-brand-blue">{{ experience.period }}</span>
+    </header>
+
+    <template v-if="experience.project">
+      <div class="experience-project">
+        <header class="experience-project-header">
+          <span class="editorial-meta block text-brand-cyan">Proyecto</span>
+          <div class="experience-project-heading">
+            <h4 class="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">{{ experience.project }}</h4>
+            <span v-if="contributions.length" :id="`${experience.id}-contributions`" class="editorial-meta text-muted">
+              Contribuciones técnicas
+            </span>
+          </div>
+        </header>
+
+        <ul
+          v-if="contributions.length"
+          class="experience-contributions"
+          role="list"
+          :aria-labelledby="`${experience.id}-contributions`"
+        >
+          <MotionReveal
+            v-for="(contribution, index) in contributions"
+            :key="contribution.title"
+            as="li"
+            :delay="index * 45"
+            :y="6"
+            :scale="1"
           >
-            <svg
-              v-if="experience.type === 'education'"
-              viewBox="0 0 24 24"
-              class="size-5"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.7"
-            >
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3.5 9.2 12 4.5l8.5 4.7L12 14 3.5 9.2Z" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M7 11.3v4.3c2.8 2.2 7.2 2.2 10 0v-4.3M20.5 9.2v5.5" />
-            </svg>
-            <svg
-              v-else-if="experience.type === 'development'"
-              viewBox="0 0 24 24"
-              class="size-5"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.7"
-            >
-              <path stroke-linecap="round" stroke-linejoin="round" d="m8 9-4 3 4 3m8-6 4 3-4 3m-2.5-9-3 12" />
-            </svg>
-            <svg
-              v-else
-              viewBox="0 0 24 24"
-              class="size-5"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.7"
-            >
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8 6V4m8 2V4M5 10h14M6.5 5h11A1.5 1.5 0 0 1 19 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 17.5v-11A1.5 1.5 0 0 1 6.5 5Z" />
-              <path stroke-linecap="round" d="M9 14h6" />
-            </svg>
+            <p>
+              <strong class="font-semibold text-foreground">{{ contribution.title }}.</strong>
+              {{ contribution.before }}<em
+                v-if="contribution.emphasis"
+                class="experience-contribution-emphasis"
+              >{{ contribution.emphasis }}</em>{{ contribution.after }}
+            </p>
+          </MotionReveal>
+        </ul>
+      </div>
+
+      <MotionReveal v-if="experience.stack?.length" as="footer" class="experience-stack" :delay="90" :y="6" :scale="1">
+        <p class="editorial-meta font-semibold text-foreground">Stack</p>
+        <dl class="experience-stack-groups">
+          <div v-for="group in experience.stack" :key="group.label">
+            <dt class="editorial-meta text-brand-blue">{{ group.label }}</dt>
+            <dd class="mt-1.5">
+              <ul class="flex flex-wrap gap-1.5" role="list">
+                <li v-for="item in group.items" :key="item" class="premium-pill rounded-lg px-2 py-1 text-sm">
+                  {{ item }}
+                </li>
+              </ul>
+            </dd>
           </div>
+        </dl>
+      </MotionReveal>
+    </template>
 
-          <div class="min-w-0">
-            <h3 class="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-              {{ experience.role }}
-            </h3>
-            <p class="mt-1 text-sm font-medium text-brand-cyan sm:text-base">{{ experience.organization }}</p>
-            <p class="mt-1 text-sm text-muted">{{ experience.area }}</p>
-          </div>
-        </div>
-
-        <span
-          class="editorial-meta shrink-0 text-brand-blue"
-        >
-          {{ experience.period }}
-        </span>
+    <div v-else class="experience-complement">
+      <p v-if="experience.description" class="experience-complement-description text-base leading-relaxed text-muted">
+        {{ experience.description }}
+      </p>
+      <div
+        v-if="experience.gallery?.length"
+        class="experience-gallery"
+        :data-scroll-pending="galleryPending ? '' : null"
+      >
+        <ImageCarousel :items="experience.gallery" @vue:mounted="galleryPending = false" />
       </div>
-
-      <p class="mt-6 text-base leading-relaxed text-muted">{{ experience.description }}</p>
-
-      <div class="mt-4 flex flex-wrap gap-2">
-        <span
-          v-for="technology in experience.technologies"
-          :key="technology"
-          class="premium-pill rounded-lg px-2.5 py-1.5 text-sm"
-        >
-          {{ technology }}
-        </span>
-      </div>
-    </div>
-
-    <div v-if="experience.gallery?.length" class="experience-gallery" :data-scroll-pending="galleryPending ? '' : null">
-      <div class="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p class="editorial-meta text-brand-cyan">Vida universitaria</p>
-          <h4 class="mt-2 text-base font-medium text-foreground sm:text-lg">Momentos y actividades</h4>
-        </div>
-        <p class="text-sm text-muted">Galería de participación y trabajo en equipo</p>
-      </div>
-
-      <ImageCarousel :items="experience.gallery" @vue:mounted="galleryPending = false" />
     </div>
   </article>
 </template>

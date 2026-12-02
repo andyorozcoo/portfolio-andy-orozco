@@ -8,19 +8,22 @@ import { experiences } from '../../data/experience'
   <div class="section-container experience-layout">
     <MotionReveal as="header" class="section-heading" :y="16" :scale="1">
       <p class="section-eyebrow">Experiencia</p>
-      <h2 class="mt-3 text-2xl font-semibold tracking-[-0.03em] text-foreground sm:text-4xl">
-        Trayectoria universitaria y liderazgo
-      </h2>
-      <p class="mt-3 text-sm leading-relaxed text-muted sm:text-base">
-        Experiencia práctica en organización, acompañamiento estudiantil y participación activa en espacios
-        universitarios.
-      </p>
+      <h2 class="mt-3 font-semibold text-foreground">Experiencia profesional</h2>
     </MotionReveal>
 
-    <div class="experience-list">
-      <MotionReveal v-for="(experience, index) in experiences" :key="experience.id" :delay="index * 0.06" :y="16" :scale="1">
+    <ol class="experience-list" role="list">
+      <MotionReveal
+        v-for="(experience, index) in experiences"
+        :key="experience.id"
+        as="li"
+        class="experience-milestone"
+        :class="{ 'experience-milestone--professional': experience.project }"
+        :delay="index * 0.06"
+        :y="12"
+        :scale="1"
+      >
         <ExperienceCard :experience="experience" />
       </MotionReveal>
-    </div>
+    </ol>
   </div>
 </template>
