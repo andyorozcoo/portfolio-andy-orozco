@@ -1,4 +1,6 @@
 <script setup>
+const logoDirectory = `${import.meta.env.BASE_URL}images/skills/`
+
 defineProps({
   skill: {
     type: Object,
@@ -8,25 +10,47 @@ defineProps({
 </script>
 
 <template>
-  <div class="skill-entry group">
-    <div
-      class="skill-symbol" aria-hidden="true"
+  <li
+    class="skill-entry"
+    :class="{
+      'skill-entry--text': !skill.textStyle && !skill.logo && !skill.icon && !skill.symbol,
+      'skill-entry--label': skill.textStyle,
+    }"
+  >
+    <img
+      v-if="skill.logo"
+      :src="logoDirectory + skill.logo"
+      class="skill-symbol"
+      :class="{ 'skill-symbol--wide': skill.wideLogo }"
+      alt=""
+      width="48"
+      height="48"
+      loading="lazy"
+      decoding="async"
+    />
+    <svg
+      v-else-if="skill.icon || skill.symbol"
+      class="skill-symbol"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      focusable="false"
+      :class="{ 'skill-symbol--outline': skill.outlineIcon }"
     >
-      <svg
+      <path
         v-if="skill.icon"
-        viewBox="0 0 24 24"
-        class="size-6 transition-transform duration-200 motion-safe:group-hover:scale-110"
-        :class="skill.colorClass"
-        fill="currentColor"
-      >
-        <path :d="skill.icon.path" />
-      </svg>
-      <span v-else class="text-base font-bold" :class="skill.colorClass">
-        {{ skill.mark }}
-      </span>
-    </div>
-    <span class="min-w-0 break-words text-sm font-medium text-foreground">
-      {{ skill.name }}
-    </span>
-  </div>
+        :d="skill.icon.path"
+        :fill="skill.lightIcon ? '#FFFFFF' : `#${skill.icon.hex}`"
+      />
+      <path
+        v-else
+        :d="skill.symbol"
+        class="skill-concept"
+        fill="none"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+    <span class="skill-name" :class="{ 'skill-name--dotnet': skill.textStyle === 'dotnet' }">{{ skill.name }}</span>
+  </li>
 </template>

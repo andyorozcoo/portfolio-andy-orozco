@@ -1,15 +1,31 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
 import MotionReveal from '../ui/MotionReveal.vue'
 import SkillCard from '../ui/SkillCard.vue'
 import { skillCategories } from '../../data/skills'
 
 const activeCategoryId = ref(skillCategories[0].id)
+const tabs = ref(null)
 
-const activeCategory = computed(() => {
-  return skillCategories.find((category) => category.id === activeCategoryId.value)
-})
+const revealTab = (tab) => {
+  const viewport = tabs.value
+  const start = tab.offsetLeft
+  const end = start + tab.offsetWidth
+
+  if (start < viewport.scrollLeft) viewport.scrollLeft = start
+  else if (end > viewport.scrollLeft + viewport.clientWidth) {
+    viewport.scrollLeft = end - viewport.clientWidth
+  }
+}
+
+const selectTab = (tab, id) => {
+  activeCategoryId.value = id
+  revealTab(tab)
+}
+
 const handleTabKeydown = (event, id) => {
+  if (event.altKey || event.ctrlKey || event.metaKey) return
+
   const index = skillCategories.findIndex((category) => category.id === id)
   let nextIndex
   if (event.key === 'ArrowRight') nextIndex = (index + 1) % skillCategories.length
@@ -18,8 +34,10 @@ const handleTabKeydown = (event, id) => {
   else if (event.key === 'End') nextIndex = skillCategories.length - 1
   else return
   event.preventDefault()
-  activeCategoryId.value = skillCategories[nextIndex].id
-  document.getElementById('skills-tab-' + activeCategoryId.value)?.focus()
+  const nextId = skillCategories[nextIndex].id
+  const tab = tabs.value.children[nextIndex]
+  selectTab(tab, nextId)
+  tab.focus({ preventScroll: true })
 }
 </script>
 
@@ -35,8 +53,8 @@ const handleTabKeydown = (event, id) => {
       </p>
     </MotionReveal>
 
-    <MotionReveal class="skills-bento" :delay="0.06" :y="12" :scale="1">
-      <div class="skills-tabs" role="tablist" aria-label="Categorías de habilidades">
+    <MotionReveal class="skills-explorer" :delay="0.06" :y="12" :scale="1">
+      <div ref="tabs" class="skills-tabs" role="tablist" aria-label="Categorías de habilidades" aria-orientation="horizontal">
         <button
           v-for="category in skillCategories"
           :id="`skills-tab-${category.id}`"
@@ -44,39 +62,29 @@ const handleTabKeydown = (event, id) => {
           type="button"
           role="tab"
           :aria-selected="activeCategoryId === category.id"
-          aria-controls="skills-panel"
+          :aria-controls="`skills-panel-${category.id}`"
           class="skill-tab"
-          :class="{ 'is-active': activeCategoryId === category.id }"
           :tabindex="activeCategoryId === category.id ? 0 : -1"
           @keydown="handleTabKeydown($event, category.id)"
-          @click="activeCategoryId = category.id"
+          @focus="revealTab($event.currentTarget)"
+          @click="selectTab($event.currentTarget, category.id)"
         >
-          <span>{{ category.label }}</span>
-          <span class="skill-tab-mark" aria-hidden="true">{{ activeCategoryId === category.id ? '−' : '+' }}</span>
+          {{ category.label }}
         </button>
       </div>
-      <div id="skills-panel" class="skills-panel" role="tabpanel" tabindex="0" :aria-labelledby="`skills-tab-${activeCategory.id}`">
-        <Transition
-          mode="out-in"
-          enter-active-class="transition duration-250 ease-out"
-          enter-from-class="translate-y-2 opacity-0"
-          enter-to-class="translate-y-0 opacity-100"
-          leave-active-class="transition duration-150 ease-in"
-          leave-from-class="translate-y-0 opacity-100"
-          leave-to-class="-translate-y-1 opacity-0"
-        >
-          <div
-            :key="activeCategory.id"
-            class="skills-panel-content"
-          >
-            <h3 class="text-2xl font-semibold tracking-tight">{{ activeCategory.label }}</h3>
-            <p class="mt-2 mb-5 max-w-xl text-base leading-relaxed text-muted">{{ activeCategory.description }}</p>
-
-            <div class="skills-grid">
-              <SkillCard v-for="skill in activeCategory.skills" :key="skill.name" :skill="skill" />
-            </div>
-          </div>
-        </Transition>
+      <div
+        v-for="category in skillCategories"
+        v-show="activeCategoryId === category.id"
+        :id="`skills-panel-${category.id}`"
+        :key="category.id"
+        class="skills-panel"
+        role="tabpanel"
+        tabindex="0"
+        :aria-labelledby="`skills-tab-${category.id}`"
+      >
+        <ul v-if="activeCategoryId === category.id" class="skills-grid" role="list">
+          <SkillCard v-for="skill in category.skills" :key="skill.name" :skill="skill" />
+        </ul>
       </div>
     </MotionReveal>
   </div>
