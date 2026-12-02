@@ -1,123 +1,143 @@
 import {
-  siAndroidstudio,
-  siBootstrap,
   siCss,
   siDocker,
-  siDotnet,
   siGit,
   siGithub,
   siHtml5,
   siJavascript,
-  siJetpackcompose,
-  siKotlin,
-  siLaravel,
   siMysql,
-  siNodedotjs,
-  siOpenapiinitiative,
-  siOpenjdk,
-  siPhp,
+  siPostgresql,
   siPostman,
-  siRailway,
   siReact,
-  siScrumalliance,
   siSpringboot,
+  siSwagger,
   siTailwindcss,
-  siTrello,
   siTypescript,
-  siVercel,
-  siVuedotjs,
 } from 'simple-icons'
-
-const swaggerIcon = {
-  path: 'M7.2 4.3c-1.3 0-2.1.7-2.1 2v3.1c0 .8-.4 1.3-1.2 1.4v2.4c.8.1 1.2.6 1.2 1.4v3.1c0 1.3.8 2 2.1 2h1.5v-2.3h-.5c-.4 0-.6-.2-.6-.7v-2.8c0-1-.4-1.6-1.3-1.9.9-.3 1.3-.9 1.3-1.9V7.3c0-.5.2-.7.6-.7h.5V4.3H7.2Zm9.6 0h-1.5v2.3h.5c.4 0 .6.2.6.7v2.8c0 1 .4 1.6 1.3 1.9-.9.3-1.3.9-1.3 1.9v2.8c0 .5-.2.7-.6.7h-.5v2.3h1.5c1.3 0 2.1-.7 2.1-2v-3.1c0-.8.4-1.3 1.2-1.4v-2.4c-.8-.1-1.2-.6-1.2-1.4V6.3c0-1.3-.8-2-2.1-2ZM10 12a1.1 1.1 0 1 0 2.2 0A1.1 1.1 0 0 0 10 12Zm3.1 0a1.1 1.1 0 1 0 2.2 0 1.1 1.1 0 0 0-2.2 0Z',
-}
 
 /**
  * @typedef {Object} Skill
  * @property {string} name
- * @property {string} mark
- * @property {{ path: string } | undefined} [icon]
- * @property {string} colorClass
+ * @property {'academic' | 'applied' | 'support' | 'knowledge'} context
+ * @property {{ path: string, hex: string }} [icon]
+ * @property {string} [logo] Archivo SVG en images/skills.
+ * @property {boolean} [wideLogo]
+ * @property {string} [symbol] Trazo conceptual sin asociación con una marca.
+ * @property {'dotnet' | 'label'} [textStyle] Etiqueta tipográfica que conserva su posición en la cuadrícula.
+ * @property {boolean} [outlineIcon]
+ * @property {boolean} [lightIcon]
+ * @property {string[]} [projectIds]
+ * @property {string[]} [experienceIds]
+ * @property {string[]} [sourcePaths]
  *
  * @typedef {Object} SkillCategory
  * @property {string} id
  * @property {string} label
- * @property {string} description
  * @property {Skill[]} skills
  */
 
+// academic: práctica documentada en un proyecto universitario.
+// applied: práctica documentada en la PPS o en el portafolio.
+// support: herramienta de apoyo al desarrollo.
+// knowledge: competencia declarada sin una aplicación específica documentada.
 /** @type {SkillCategory[]} */
 export const skillCategories = [
   {
-    id: 'frontend',
-    label: 'Front-End',
-    description: 'Construyo interfaces responsivas, claras y mantenibles para experiencias web modernas.',
-    skills: [
-      { name: 'Vue.js', mark: 'Vue', icon: siVuedotjs, colorClass: 'text-[#4FC08D]' },
-      { name: 'React', mark: 'Re', icon: siReact, colorClass: 'text-[#61DAFB]' },
-      { name: 'JavaScript', mark: 'JS', icon: siJavascript, colorClass: 'text-[#F7DF1E]' },
-      { name: 'TypeScript', mark: 'TS', icon: siTypescript, colorClass: 'text-[#3178C6]' },
-      { name: 'HTML5', mark: 'H5', icon: siHtml5, colorClass: 'text-[#E34F26]' },
-      { name: 'CSS3', mark: 'C3', icon: siCss, colorClass: 'text-[#1572B6]' },
-      { name: 'Tailwind CSS', mark: 'TW', icon: siTailwindcss, colorClass: 'text-[#06B6D4]' },
-      { name: 'Bootstrap', mark: 'BS', icon: siBootstrap, colorClass: 'text-[#7952B3]' },
-    ],
-  },
-  {
     id: 'backend',
-    label: 'Back-End',
-    description: 'Desarrollo lógica de negocio y servicios para conectar aplicaciones con datos y procesos.',
+    label: 'Backend',
     skills: [
-      { name: 'PHP', mark: 'PHP', icon: siPhp, colorClass: 'text-[#777BB4]' },
-      { name: 'Laravel', mark: 'Lv', icon: siLaravel, colorClass: 'text-[#FF2D20]' },
-      { name: 'Java', mark: 'Java', icon: siOpenjdk, colorClass: 'text-[#437291]' },
-      { name: '.NET', mark: '.N', icon: siDotnet, colorClass: 'text-[#512BD4]' },
-      { name: 'REST APIs', mark: 'API', icon: siOpenapiinitiative, colorClass: 'text-[#6BA539]' },
-      { name: 'Node.js', mark: 'Nd', icon: siNodedotjs, colorClass: 'text-[#5FA04E]' },
-      { name: 'Spring Boot', mark: 'Sp', icon: siSpringboot, colorClass: 'text-[#6DB33F]' },
+      { name: 'C#', logo: 'csharp.svg', context: 'academic', projectIds: ['matchgo', 'cima'] },
+      { name: '.NET', logo: 'dotnet.svg', context: 'academic', projectIds: ['matchgo'] },
+      {
+        name: 'ASP.NET Core',
+        textStyle: 'dotnet',
+        context: 'academic',
+        projectIds: ['matchgo', 'cima'],
+      },
+      { name: 'PHP', logo: 'php.svg', wideLogo: true, context: 'applied', projectIds: ['cr-homes-realty'], experienceIds: ['flameware'] },
+      { name: 'Laravel', logo: 'laravel.svg', context: 'academic', projectIds: ['beto-y-mas'] },
+      { name: 'Java', logo: 'java.svg', context: 'knowledge' },
+      { name: 'Spring Boot', icon: siSpringboot, context: 'knowledge' },
+      {
+        name: 'REST APIs',
+        textStyle: 'label',
+        context: 'applied',
+        projectIds: ['cr-homes-realty', 'matchgo', 'cima'],
+        experienceIds: ['flameware'],
+      },
     ],
   },
   {
     id: 'databases',
-    label: 'Bases de Datos',
-    description: 'Modelo y consulto información relacional para aplicaciones consistentes y funcionales.',
+    label: 'Bases de datos',
     skills: [
-      { name: 'MySQL', mark: 'My', icon: siMysql, colorClass: 'text-[#4479A1]' },
-      { name: 'SQL Server', mark: 'SQL', colorClass: 'text-[#CC2927]' },
+      { name: 'SQL Server', logo: 'sqlserver.svg', context: 'academic', projectIds: ['cima'] },
+      {
+        name: 'MySQL',
+        icon: siMysql,
+        context: 'applied',
+        projectIds: ['cr-homes-realty', 'beto-y-mas'],
+        experienceIds: ['flameware'],
+      },
+      { name: 'PostgreSQL', icon: siPostgresql, context: 'academic', projectIds: ['matchgo'] },
+      { name: 'Oracle', logo: 'oracle.svg', wideLogo: true, context: 'knowledge' },
     ],
   },
   {
-    id: 'tools',
-    label: 'Herramientas',
-    description: 'Herramientas que utilizo para versionado, pruebas, contenedores y despliegue de proyectos.',
+    id: 'frontend',
+    label: 'Frontend',
     skills: [
-      { name: 'Git', mark: 'Git', icon: siGit, colorClass: 'text-[#F05032]' },
-      { name: 'GitHub', mark: 'GH', icon: siGithub, colorClass: 'text-foreground' },
-      { name: 'Docker', mark: 'Dk', icon: siDocker, colorClass: 'text-[#2496ED]' },
-      { name: 'Vercel', mark: 'Vc', icon: siVercel, colorClass: 'text-foreground' },
-      { name: 'Railway', mark: 'Rw', icon: siRailway, colorClass: 'text-foreground' },
-      { name: 'Postman', mark: 'Pm', icon: siPostman, colorClass: 'text-[#FF6C37]' },
-      { name: 'Swagger', mark: 'Sw', icon: swaggerIcon, colorClass: 'text-[#85EA2D]' },
+      { name: 'Vue.js', logo: 'vuejs.svg', context: 'applied', projectIds: ['beto-y-mas'], sourcePaths: ['package.json'] },
+      { name: 'React', icon: siReact, context: 'academic', projectIds: ['matchgo'] },
+      { name: 'JavaScript', icon: siJavascript, context: 'applied', sourcePaths: ['src/data/projects.js'] },
+      { name: 'TypeScript', icon: siTypescript, context: 'academic', projectIds: ['matchgo'] },
+      { name: 'HTML5', icon: siHtml5, context: 'applied', sourcePaths: ['index.html'] },
+      { name: 'CSS', icon: siCss, outlineIcon: true, context: 'applied', sourcePaths: ['src/style.css'] },
+      { name: 'Tailwind CSS', icon: siTailwindcss, context: 'applied', projectIds: ['beto-y-mas'], sourcePaths: ['src/style.css'] },
+      { name: 'Inertia.js', logo: 'inertiajs.svg', context: 'academic', projectIds: ['beto-y-mas'] },
     ],
   },
   {
     id: 'mobile',
     label: 'Móvil',
-    description: 'Tecnologías aplicadas en el desarrollo de aplicaciones Android y consumo de APIs.',
     skills: [
-      { name: 'Android Studio', mark: 'An', icon: siAndroidstudio, colorClass: 'text-[#3DDC84]' },
-      { name: 'Kotlin', mark: 'Kt', icon: siKotlin, colorClass: 'text-[#7F52FF]' },
-      { name: 'Jetpack Compose', mark: 'JC', icon: siJetpackcompose, colorClass: 'text-[#4285F4]' },
-      { name: 'Retrofit', mark: 'Rf', colorClass: 'text-[#48B983]' },
+      { name: 'Kotlin', logo: 'kotlin.svg', context: 'academic', projectIds: ['cima'] },
+      { name: 'Jetpack Compose', logo: 'jetpackcompose.svg', context: 'academic', projectIds: ['cima'] },
+      { name: 'Flutter', logo: 'flutter.svg', context: 'academic', projectIds: ['matchgo'] },
     ],
   },
   {
-    id: 'methods',
-    label: 'Metodologías',
-    description: 'Formas de organizar el trabajo colaborativo y dar seguimiento al avance del equipo.',
+    id: 'architecture',
+    label: 'Arquitectura',
     skills: [
-      { name: 'Scrum', mark: 'Sc', icon: siScrumalliance, colorClass: 'text-[#009FDA]' },
-      { name: 'Kanban', mark: 'Kb', icon: siTrello, colorClass: 'text-[#0052CC]' },
+      { name: 'Clean Architecture', context: 'academic', projectIds: ['cima'] },
+      { name: 'Microservicios', context: 'academic', projectIds: ['matchgo'] },
+      { name: 'MVC', context: 'knowledge' },
+      { name: 'MVVM', context: 'academic', projectIds: ['cima'] },
+    ],
+  },
+  {
+    id: 'tools',
+    label: 'Herramientas',
+    skills: [
+      {
+        name: 'Docker',
+        icon: siDocker,
+        context: 'applied',
+        projectIds: ['cr-homes-realty', 'beto-y-mas', 'matchgo', 'cima'],
+        experienceIds: ['flameware'],
+      },
+      { name: 'Git', icon: siGit, context: 'applied', projectIds: ['cr-homes-realty'], experienceIds: ['flameware'] },
+      { name: 'GitHub', icon: siGithub, lightIcon: true, context: 'support' },
+      { name: 'Postman', icon: siPostman, context: 'support' },
+      { name: 'Swagger', icon: siSwagger, context: 'support' },
+      {
+        name: 'AWS S3',
+        symbol: 'M5 7a7 3 0 1 0 14 0 7 3 0 1 0-14 0Zm0 0 1.6 12c.2 1.2 2.4 2 5.4 2s5.2-.8 5.4-2L19 7',
+        context: 'academic',
+        projectIds: ['matchgo'],
+      },
+      { name: 'Jira', logo: 'jira.svg', context: 'applied', experienceIds: ['flameware'] },
     ],
   },
 ]
