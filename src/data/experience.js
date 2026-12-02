@@ -9,28 +9,72 @@
  *
  * @typedef {Object} Experience
  * @property {string} id
- * @property {'education' | 'development' | 'projects'} type
  * @property {string} role
  * @property {string} organization
  * @property {string} area
  * @property {string} period
- * @property {string} description
- * @property {string[]} technologies
+ * @property {string} [description]
+ * @property {string} [project]
+ * @property {{ label: string, items: string[] }[]} [stack]
+ * @property {{ title: string, description: string, emphasis?: string }[]} [contributions]
  * @property {ExperienceGalleryItem[]} [gallery]
  */
 
 /** @type {Experience[]} */
 export const experiences = [
   {
+    id: 'flameware',
+    role: 'Software Developer Intern',
+    organization: 'Flameware Technologies',
+    area: 'Práctica Profesional Supervisada',
+    period: 'agosto – noviembre de 2026',
+    project: 'CR Homes Realty',
+    stack: [
+      { label: 'Tecnologías', items: ['PHP', 'Flameware Framework', 'MySQL'] },
+      { label: 'Herramientas', items: ['Composer', 'Docker', 'Git', 'Jira'] },
+      { label: 'Metodología', items: ['Scrum'] },
+    ],
+    contributions: [
+      {
+        title: 'Gestión de errores',
+        emphasis: 'gestión de excepciones',
+        description:
+          'Implementé un sistema centralizado de gestión de excepciones y traducción de errores de base de datos, facilitando el manejo consistente de errores de negocio.',
+      },
+      {
+        title: 'Renderizado de vistas PHP',
+        emphasis: 'renderizado de vistas PHP',
+        description:
+          'Desarrollé componentes base para el renderizado de vistas PHP y su integración con la arquitectura existente.',
+      },
+      {
+        title: 'APIs REST para catálogos',
+        emphasis: 'registro, búsqueda, filtrado y paginación',
+        description:
+          'Implementé funcionalidades de gestión de catálogos mediante APIs REST, incluyendo registro, búsqueda, filtrado y paginación.',
+      },
+      {
+        title: 'Catálogo público de propiedades',
+        emphasis: 'contador de visitas',
+        description:
+          'Desarrollé funcionalidades del catálogo público de propiedades, incluyendo fichas de detalle, contador de visitas y recomendaciones de propiedades similares.',
+      },
+      {
+        title: 'Búsqueda geográfica',
+        emphasis: 'protección de coordenadas',
+        description:
+          'Implementé funcionalidades de búsqueda geográfica, protección de coordenadas y conversión monetaria, incorporando validaciones y pruebas técnicas.',
+      },
+    ],
+  },
+  {
     id: 'estudiante-asistente',
-    type: 'education',
     role: 'Estudiante Asistente',
-    organization: 'Universidad Nacional',
-    area: 'Área de Promoción Estudiantil / Fútbol',
-    period: '2023 - Actualidad',
+    organization: 'Universidad Nacional de Costa Rica',
+    area: 'Promoción Estudiantil',
+    period: '2023–2026',
     description:
-      'Apoyo en actividades deportivas, organización de convivios, logística de eventos, acompañamiento estudiantil y promoción de la participación universitaria.',
-    technologies: ['Liderazgo', 'Organización', 'Comunicación', 'Disciplina'],
+      'Apoyé la organización y coordinación de actividades deportivas e institucionales, fortaleciendo competencias de liderazgo, comunicación, trabajo en equipo y gestión de actividades universitarias.',
     gallery: [
       {
         src: '/images/optimized/experience/assistant-activity-01.jpg',
