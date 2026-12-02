@@ -2,6 +2,7 @@
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import HeroSection from '../components/sections/HeroSection.vue'
 import MotionReveal from '../components/ui/MotionReveal.vue'
+import { betoYMas as featuredProject } from '../data/projects'
 
 const pendingSections = reactive(new Set(['experiencia', 'habilidades', 'contacto']))
 
@@ -16,17 +17,6 @@ const loadSection = (id, loader) => defineAsyncComponent({
 const ExperienceSection = loadSection('experiencia', () => import('../components/sections/ExperienceSection.vue'))
 const SkillsSection = loadSection('habilidades', () => import('../components/sections/SkillsSection.vue'))
 const ContactSection = loadSection('contacto', () => import('../components/sections/ContactSection.vue'))
-
-const projectStack = [
-  'Laravel',
-  'Vue 3',
-  'Inertia.js',
-  'MySQL',
-  'TailwindCSS',
-  'Docker',
-  'Railway',
-  'Scrum',
-]
 
 const aboutCards = [
   {
@@ -48,34 +38,8 @@ const activeProject = ref(null)
 const activeAboutCardId = ref(null)
 let dialogTrigger
 
-const projectImagesPath = `${import.meta.env.BASE_URL}images/optimized/projects/`
-const projectUrl = 'https://betoymas.com/'
-
-const projectCards = [
-  {
-    id: 'beto-y-mas',
-    title: 'Beto y Más',
-    subtitle: 'Plataforma de fidelización y gamificación',
-    role: 'Full Stack Developer',
-    description:
-      'Sistema web desarrollado para centralizar clientes, puntos, recompensas, promociones y dinámicas de fidelización mediante una plataforma moderna y modular.',
-    stack: projectStack,
-    image: { src: `${projectImagesPath}beto-showcase-card.jpg`, width: 384, height: 900 },
-    preview: { src: `${projectImagesPath}beto-showcase-preview.jpg`, width: 683, height: 1600 },
-    url: projectUrl,
-    available: true,
-  },
-  {
-    id: 'proximamente',
-    title: 'Próximamente',
-    subtitle: 'Nueva experiencia digital en desarrollo',
-    role: 'Frontend Developer',
-    description:
-      'Espacio reservado para un próximo caso de estudio con enfoque en interfaces modernas, rendimiento y una experiencia de usuario cuidada.',
-    stack: ['Vue 3', 'TailwindCSS', 'API REST', 'UX/UI'],
-    available: false,
-  },
-]
+const baseUrl = import.meta.env.BASE_URL
+const projectCards = [featuredProject]
 
 const activeAboutCard = computed(() => {
   return aboutCards.find((card) => card.id === activeAboutCardId.value)
@@ -157,9 +121,9 @@ onBeforeUnmount(() => {
       <div class="section-container">
         <MotionReveal as="header" class="section-heading mb-8" :y="16" :scale="1" :delay="0.02">
           <p class="section-eyebrow">Proyecto principal</p>
-          <h2 id="projects-heading" class="mt-3 text-2xl font-semibold tracking-[-0.03em] text-foreground sm:text-4xl">Beto y Más</h2>
+          <h2 id="projects-heading" class="mt-3 text-2xl font-semibold tracking-[-0.03em] text-foreground sm:text-4xl">{{ featuredProject.title }}</h2>
           <p class="mt-3 text-sm leading-relaxed text-muted sm:text-base">
-            Proyecto real orientado a fidelización, puntos y gamificación para clientes.
+            {{ featuredProject.problem }}
           </p>
         </MotionReveal>
 
@@ -169,14 +133,13 @@ onBeforeUnmount(() => {
             :key="project.id"
             as="article"
             class="project-card"
-            :class="{ 'is-pending': !project.available }"
             :delay="0.1 + index * 0.08"
             :y="16"
             :scale="1"
           >
-            <div v-if="project.available" class="project-media">
+            <div v-if="project.images" class="project-media">
               <button
-                v-if="project.image && project.preview && !unavailableProjectImages.has(project.id)"
+                v-if="!unavailableProjectImages.has(project.id)"
                 type="button"
                 class="project-preview"
                 aria-haspopup="dialog"
@@ -184,10 +147,10 @@ onBeforeUnmount(() => {
                 @click="openProjectPreview(project)"
               >
                 <img
-                  :src="project.image.src"
-                  :alt="`Vista previa de ${project.title}`"
-                  :width="project.image.width"
-                  :height="project.image.height"
+                  :src="`${baseUrl}${project.images.card.src}`"
+                  :alt="project.images.card.alt"
+                  :width="project.images.card.width"
+                  :height="project.images.card.height"
                   loading="lazy"
                   decoding="async"
                   @error="unavailableProjectImages.add(project.id)"
@@ -201,7 +164,6 @@ onBeforeUnmount(() => {
               <div v-else class="grid h-full place-items-center p-6 text-center">
                 <div>
                   <p class="text-2xl font-semibold text-foreground">{{ project.title }}</p>
-                  <p class="mt-2 text-sm text-muted">{{ project.subtitle }}</p>
                 </div>
               </div>
             </div>
@@ -209,14 +171,11 @@ onBeforeUnmount(() => {
             <div class="project-body">
               <div>
                 <h3 class="text-2xl font-semibold text-foreground">{{ project.title }}</h3>
-                <p class="mt-1 text-sm font-semibold text-brand-cyan">
-                  {{ project.subtitle }}
-                </p>
                 <p class="editorial-meta mt-3 text-muted">Rol · {{ project.role }}</p>
               </div>
 
               <p class="project-description mt-5 text-base leading-relaxed text-muted">
-                {{ project.description }}
+                {{ project.solution }}
               </p>
 
               <div class="project-stack mt-5">
@@ -232,22 +191,15 @@ onBeforeUnmount(() => {
                 </div>
               </div>
 
-              <div class="project-actions">
+              <div v-if="project.links?.website" class="project-actions">
                 <a
-                  v-if="project.available"
-                  :href="project.url"
+                  :href="project.links.website"
                   target="_blank"
                   rel="noopener noreferrer"
                   class="premium-button-primary"
                 >
                   Ver proyecto
                 </a>
-                <span
-                  v-else
-                  class="editorial-meta text-brand-blue"
-                >
-                  En desarrollo
-                </span>
               </div>
             </div>
           </MotionReveal>
@@ -291,10 +243,10 @@ onBeforeUnmount(() => {
               >
                 <figure class="premium-card dialog-content relative z-10 w-full max-w-5xl rounded-2xl p-3">
                   <img
-                    :src="activeProject.preview.src"
-                    :alt="`Vista ampliada del proyecto ${activeProject.title}`"
-                    :width="activeProject.preview.width"
-                    :height="activeProject.preview.height"
+                    :src="`${baseUrl}${activeProject.images.preview.src}`"
+                    :alt="activeProject.images.preview.alt"
+                    :width="activeProject.images.preview.width"
+                    :height="activeProject.images.preview.height"
                     class="mx-auto h-auto max-h-[calc(100dvh-13rem)] w-auto max-w-full rounded-xl object-contain"
                     decoding="async"
                   />
