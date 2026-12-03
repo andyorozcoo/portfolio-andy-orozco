@@ -1,5 +1,6 @@
 <script setup>
 import { RouterLink } from 'vue-router'
+import CvDownloadMenu from '../ui/CvDownloadMenu.vue'
 import TypingTerminal from '../ui/TypingTerminal.vue'
 
 const portraitBase = `${import.meta.env.BASE_URL}images/optimized/profile/profile-main-hero`
@@ -36,13 +37,7 @@ const portraitBase = `${import.meta.env.BASE_URL}images/optimized/profile/profil
           >
             Contactarme
           </RouterLink>
-          <a
-            href="/files/cv-andy-orozco.pdf"
-            download
-            class="premium-button-secondary"
-          >
-            Descargar CV
-          </a>
+          <CvDownloadMenu />
         </div>
         <div class="hero-links flex-wrap">
           <RouterLink
