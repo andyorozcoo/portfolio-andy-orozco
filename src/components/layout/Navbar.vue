@@ -12,13 +12,23 @@ const navLinks = [
   { href: '#contacto', label: 'Contacto' },
 ]
 
+const sectionIds = ['inicio', ...navLinks.map(({ href }) => href.slice(1))]
 const isMenuOpen = ref(false)
 const menuToggle = ref(null)
+const navRow = ref(null)
+const desktopLinks = ref(null)
 const activeSection = ref('inicio')
+const indicatorStyle = ref(null)
 const avatarUnavailable = ref(false)
 const isScrolled = ref(false)
 const profileImageSrc = `${import.meta.env.BASE_URL}images/optimized/profile/profile-main-avatar.jpg`
-let observer
+let resizeObserver
+let frameId
+let layoutChanged = true
+let sections = []
+let sectionPositions = []
+let anchorOffset = 0
+let scrollLimit = 0
 
 const closeMenu = () => {
   isMenuOpen.value = false
@@ -38,68 +48,137 @@ const closeWithEscape = (event) => {
   }
 }
 
-const closeMenuOnDesktop = () => {
-  if (window.innerWidth >= 1024) {
-    closeMenu()
-  }
-}
-
-const updateScrollState = () => {
-  isScrolled.value = window.scrollY > 12
-}
-
 const observeSections = () => {
-  if (!observer) return
+  if (!resizeObserver) return
 
-  observer.disconnect()
-  for (const hash of ['#inicio', ...navLinks.map((link) => link.href)]) {
-    const section = document.getElementById(hash.slice(1))
-    if (section) observer.observe(section)
+  sections.forEach((section) => resizeObserver.unobserve(section))
+  sections = sectionIds.map((id) => document.getElementById(id)).filter(Boolean)
+  sections.forEach((section) => resizeObserver.observe(section))
+}
+
+// Use layout positions so a section's visual transform does not move its activation point.
+const getSectionTop = (section) => {
+  let top = 0
+  for (let element = section; element;) {
+    const parent = element.offsetParent
+    top += element.offsetTop + (parent?.clientTop ?? 0)
+    element = parent
   }
+  return top
+}
+
+const measureLayout = () => {
+  const row = navRow.value
+  const root = document.documentElement
+  const scrollingElement = document.scrollingElement ?? root
+  const border = Number.parseFloat(getComputedStyle(row.parentElement).borderBottomWidth)
+  const gap = Number.parseFloat(getComputedStyle(root).fontSize) / 2
+  const offset = row.getBoundingClientRect().height + border + gap
+
+  sectionPositions = sections.map((section) => ({ id: section.id, top: getSectionTop(section) }))
+  scrollLimit = Math.max(0, scrollingElement.scrollHeight - scrollingElement.clientHeight)
+  if (offset !== anchorOffset) {
+    anchorOffset = offset
+    root.style.setProperty('--nav-anchor-offset', `${offset}px`)
+  }
+  layoutChanged = false
+}
+
+const sectionAtScroll = (scrollY) => {
+  if (scrollY <= 1) return 'inicio'
+  if (scrollLimit > 1 && scrollY >= scrollLimit - 1 && sectionPositions.at(-1)?.id === 'contacto') {
+    return 'contacto'
+  }
+
+  const activationPoint = scrollY + anchorOffset + 1
+  for (let index = sectionPositions.length - 1; index >= 0; index--) {
+    if (sectionPositions[index].top <= activationPoint) return sectionPositions[index].id
+  }
+  return 'inicio'
+}
+
+const positionIndicator = () => {
+  const links = desktopLinks.value
+  if (!links.offsetWidth) {
+    indicatorStyle.value = null
+    return
+  }
+  if (activeSection.value === 'inicio') return
+
+  const link = links.querySelector(`[data-nav-section="${activeSection.value}"]`)
+  if (!link) return
+
+  const padding = Number.parseFloat(getComputedStyle(link).paddingInlineStart)
+  const start = link.offsetLeft + padding
+  const width = link.offsetWidth - 2 * padding
+  indicatorStyle.value = { transform: `translateX(${start}px) scaleX(${width})` }
+}
+
+const syncScrollState = () => {
+  frameId = undefined
+  const measured = layoutChanged
+  if (measured) measureLayout()
+
+  const scrollY = Math.max(0, window.scrollY)
+  isScrolled.value = scrollY > 12
+  const nextSection = sectionAtScroll(scrollY)
+  if (!measured && nextSection === activeSection.value) return
+
+  activeSection.value = nextSection
+  positionIndicator()
+}
+
+const queueScrollUpdate = () => {
+  if (navRow.value && frameId === undefined) frameId = window.requestAnimationFrame(syncScrollState)
+}
+
+const invalidateLayout = () => {
+  layoutChanged = true
+  queueScrollUpdate()
+}
+
+const handleResize = () => {
+  if (window.innerWidth >= 1024) closeMenu()
+  invalidateLayout()
 }
 
 watch(isMenuOpen, (isOpen) => {
   document.body.classList.toggle('menu-open', isOpen)
 })
 
-watch(() => route.name, observeSections, { flush: 'post' })
+watch(() => route.name, () => {
+  observeSections()
+  invalidateLayout()
+}, { flush: 'post' })
+
 watch(() => route.fullPath, () => {
   if (isMenuOpen.value) {
     closeMenu()
     menuToggle.value?.focus({ preventScroll: true })
   }
+  queueScrollUpdate()
 })
 
 onMounted(() => {
   document.addEventListener('keydown', closeWithEscape)
-  window.addEventListener('resize', closeMenuOnDesktop)
-  window.addEventListener('scroll', updateScrollState, { passive: true })
-  updateScrollState()
-
-  observer = new IntersectionObserver(
-    (entries) => {
-      const visibleEntry = entries
-        .filter((entry) => entry.isIntersecting)
-        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
-
-      if (visibleEntry?.target?.id) {
-        activeSection.value = visibleEntry.target.id
-      }
-    },
-    {
-      rootMargin: '-72px 0px 0px 0px',
-      threshold: [0, 0.16, 0.32, 0.5],
-    },
-  )
-
+  window.addEventListener('resize', handleResize)
+  window.addEventListener('scroll', queueScrollUpdate, { passive: true })
+  resizeObserver = new ResizeObserver(invalidateLayout)
+  resizeObserver.observe(navRow.value)
+  resizeObserver.observe(desktopLinks.value)
+  resizeObserver.observe(document.body)
   observeSections()
+  measureLayout()
+  queueScrollUpdate()
 })
 
 onBeforeUnmount(() => {
   document.removeEventListener('keydown', closeWithEscape)
-  window.removeEventListener('resize', closeMenuOnDesktop)
-  window.removeEventListener('scroll', updateScrollState)
-  observer?.disconnect()
+  window.removeEventListener('resize', handleResize)
+  window.removeEventListener('scroll', queueScrollUpdate)
+  resizeObserver?.disconnect()
+  if (frameId !== undefined) window.cancelAnimationFrame(frameId)
+  document.documentElement.style.removeProperty('--nav-anchor-offset')
   document.body.classList.remove('menu-open')
 })
 </script>
@@ -109,7 +188,7 @@ onBeforeUnmount(() => {
     class="site-header fixed inset-x-0 top-0 z-50"
     :class="{ 'is-scrolled': isScrolled }"
   >
-    <nav aria-label="Navegación principal" class="site-nav">
+    <nav ref="navRow" aria-label="Navegación principal" class="site-nav">
       <RouterLink
         :to="{ path: '/', hash: '#inicio' }"
         aria-label="Andy Orozco Castro, inicio"
@@ -140,17 +219,25 @@ onBeforeUnmount(() => {
         </span>
       </RouterLink>
 
-      <div class="ml-auto hidden items-center gap-1 lg:flex">
+      <div ref="desktopLinks" class="relative ml-auto hidden items-center gap-1 lg:flex">
         <RouterLink
           v-for="link in navLinks"
           :key="link.href"
           :to="{ path: '/', hash: link.href }"
           class="nav-link"
+          :data-nav-section="link.href.slice(1)"
           :class="{ 'is-active': activeSection === link.href.slice(1) }"
           :aria-current="activeSection === link.href.slice(1) ? 'location' : 'false'"
         >
           {{ link.label }}
         </RouterLink>
+        <span
+          v-if="indicatorStyle"
+          class="nav-indicator"
+          :class="{ 'is-visible': activeSection !== 'inicio' }"
+          :style="indicatorStyle"
+          aria-hidden="true"
+        ></span>
       </div>
 
       <button
