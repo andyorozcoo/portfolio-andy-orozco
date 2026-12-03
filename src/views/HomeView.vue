@@ -24,12 +24,14 @@ const formationInstitution = 'Universidad Nacional de Costa Rica'
 const aboutCards = [
   {
     id: 'bachillerato-sistemas',
+    icon: 'm2 9 10-5 10 5-10 5z M6 11v5q6 5 12 0v-5 M22 9v7',
     title: 'Bachillerato en Ingeniería en Sistemas de Información',
     year: '2026',
     description: 'Plan de estudios concluido en 2026. Graduación y entrega del título previstas para mayo de 2027.',
   },
   {
     id: 'diplomado-programacion',
+    icon: 'M5 3h14v18H5z M8 8h8 M8 12h8 M8 16h4',
     title: 'Diplomado en Programación de Aplicaciones Informáticas',
     year: '2025',
     description: 'Título obtenido el 4 de noviembre de 2025.',
@@ -42,6 +44,7 @@ const aboutCards = [
   },
   {
     id: 'merito-estudiantil',
+    icon: 'M17 8a5 5 0 1 1-10 0 5 5 0 1 1 10 0z M9 12l-2 9 5-3 5 3-2-9',
     title: 'Mención al Mérito Estudiantil',
     year: '2024',
     description: 'Área Deportiva, Campus Sarapiquí. Reconocimiento correspondiente a 2024, con certificado emitido el 26 de agosto de 2025.',
@@ -91,19 +94,24 @@ const openEvidence = (event, card) => {
 
     <section id="sobre-mi" tabindex="-1" aria-labelledby="about-heading" class="section-shell editorial-section">
       <div class="section-container formation-layout">
-        <MotionReveal as="header" class="section-heading formation-heading" :y="16" :scale="1">
+        <MotionReveal as="header" class="section-heading" :y="16" :scale="1">
           <p class="section-eyebrow">Sobre mí</p>
-          <h2 id="about-heading" class="mt-3">Más allá del código</h2>
-          <p class="mt-4 text-muted">Formación, reconocimientos y experiencias que han contribuido a mi crecimiento profesional.</p>
+          <h2 id="about-heading" class="mt-3 font-semibold">Más allá del código</h2>
+          <p class="mt-3 text-muted">Formación, reconocimientos y experiencias que han contribuido a mi crecimiento profesional.</p>
           <div class="formation-intro">
             <p>Soy desarrollador Backend &amp; Full Stack con formación en Ingeniería en Sistemas de Información en la Universidad Nacional de Costa Rica.</p>
             <p>Mi experiencia combina el desarrollo de aplicaciones web y móviles, APIs REST, arquitectura de software y bases de datos, con un enfoque en la creación de soluciones funcionales, mantenibles y bien estructuradas.</p>
           </div>
         </MotionReveal>
-        <ol class="formation-list">
+        <ol class="formation-list" role="list">
           <MotionReveal v-for="(card, index) in aboutCards" :key="card.id" as="li" class="formation-milestone" :delay="index * 0.06" :y="18" :scale="1">
             <div class="formation-node" aria-hidden="true"></div>
-            <time class="formation-year" :datetime="card.year">{{ card.year }}</time>
+            <time class="formation-year" :datetime="card.year">
+              <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+                <path :d="card.icon" />
+              </svg>
+              {{ card.year }}
+            </time>
             <article class="formation-entry">
               <h3 class="text-xl font-semibold tracking-tight">{{ card.title }}</h3>
               <p class="mt-1 text-sm text-muted">{{ formationInstitution }}</p>
