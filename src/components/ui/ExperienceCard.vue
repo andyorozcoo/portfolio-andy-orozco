@@ -100,9 +100,9 @@ const contributions = computed(() => (props.experience.contributions ?? []).map(
     </template>
 
     <div v-else class="experience-complement">
-      <p v-if="experience.description" class="experience-complement-description text-base leading-relaxed text-muted">
-        {{ experience.description }}
-      </p>
+      <div class="experience-complement-description text-base leading-relaxed text-muted">
+        <p v-for="paragraph in experience.paragraphs" :key="paragraph">{{ paragraph }}</p>
+      </div>
       <div
         v-if="experience.gallery?.length"
         class="experience-gallery"

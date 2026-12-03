@@ -13,7 +13,7 @@
  * @property {string} organization
  * @property {string} area
  * @property {string} period
- * @property {string} [description]
+ * @property {string[]} [paragraphs]
  * @property {string} [project]
  * @property {{ label: string, items: string[] }[]} [stack]
  * @property {{ title: string, description: string, emphasis?: string }[]} [contributions]
@@ -73,8 +73,11 @@ export const experiences = [
     organization: 'Universidad Nacional de Costa Rica',
     area: 'Promoción Estudiantil',
     period: '2023–2026',
-    description:
-      'Apoyé la organización y coordinación de actividades deportivas e institucionales, fortaleciendo competencias de liderazgo, comunicación, trabajo en equipo y gestión de actividades universitarias.',
+    paragraphs: [
+      'Desde que inicié mi carrera universitaria en 2023, también tuve la oportunidad de formar parte del área de Promoción Estudiantil como estudiante asistente, una experiencia que me acompañó durante toda mi formación universitaria.',
+      'A lo largo de estos cuatro años participé en la organización, coordinación y liderazgo de diferentes actividades deportivas, recreativas e institucionales, compartiendo experiencias con estudiantes y miembros de la comunidad universitaria.',
+      'Esta etapa me permitió crecer tanto personal como profesionalmente, asumir nuevas responsabilidades y fortalecer habilidades como el liderazgo, la comunicación, el trabajo en equipo y la resolución de problemas. Más allá de mi formación en ingeniería, fue una experiencia que marcó significativamente mi paso por la universidad',
+    ],
     gallery: [
       {
         src: '/images/optimized/experience/assistant-activity-01.jpg',
@@ -161,7 +164,7 @@ export const experiences = [
         width: 900,
         height: 599,
         alt: 'Actividad recreativa con estudiantes en Puerto Viejo',
-        title: 'Disciplina y recreación',
+        title: 'Equipo de Promoción Estudiantil',
         description: 'Organización de actividades que combinan deporte, convivencia y liderazgo.',
       },
       {
@@ -169,7 +172,7 @@ export const experiences = [
         width: 900,
         height: 676,
         alt: 'Equipo de estudiantes asistentes de la Universidad Nacional',
-        title: 'Equipo UNA',
+        title: 'Actividades recreativas',
         description: 'Trabajo colaborativo con estudiantes asistentes y el área de promoción estudiantil.',
       },
     ],
