@@ -12,19 +12,7 @@ import SpaceBackground from './components/layout/SpaceBackground.vue'
     <Navbar />
 
     <main id="contenido" class="relative z-10 flex-1">
-      <RouterView v-slot="{ Component }">
-        <Transition
-          mode="out-in"
-          enter-active-class="transition duration-500 ease-out"
-          enter-from-class="translate-y-3 opacity-0"
-          enter-to-class="translate-y-0 opacity-100"
-          leave-active-class="transition duration-200 ease-in"
-          leave-from-class="opacity-100"
-          leave-to-class="opacity-0"
-        >
-          <component :is="Component" />
-        </Transition>
-      </RouterView>
+      <RouterView />
     </main>
 
     <Footer />

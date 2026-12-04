@@ -1,94 +1,57 @@
-<script setup>
-import { computed } from 'vue'
+<script>
+const pending = new Set()
+let observer
 
-defineOptions({
-  inheritAttrs: false,
-})
-
-const props = defineProps({
-  as: {
-    type: String,
-    default: 'div',
-  },
-  delay: {
-    type: Number,
-    default: 0,
-  },
-  y: {
-    type: Number,
-    default: 22,
-  },
-  x: {
-    type: Number,
-    default: 0,
-  },
-  scale: {
-    type: Number,
-    default: 0.98,
-  },
-  blur: {
-    type: Number,
-    default: 0,
-  },
-})
-
-const reduceMotion =
-  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-const initialMotion = computed(() => {
-  if (reduceMotion) {
-    return { opacity: 1, x: 0, y: 0, scale: 1 }
+function stopObserving(element) {
+  if (!pending.delete(element)) return
+  observer.unobserve(element)
+  if (!pending.size) {
+    observer.disconnect()
+    observer = undefined
   }
+}
 
-  const motion = {
-    opacity: 0,
-    x: props.x,
-    y: props.y,
-    scale: props.scale,
-  }
-
-  if (props.blur > 0) {
-    motion.filter = `blur(${props.blur}px)`
-  }
-
-  return motion
-})
-
-const visibleMotion = computed(() => {
-  if (reduceMotion) {
-    return {
-      opacity: 1,
-      x: 0,
-      y: 0,
-      scale: 1,
-      transition: { duration: 1 },
+function observeEntry(element) {
+  if (!('IntersectionObserver' in window)) return
+  observer ??= new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting || !pending.has(entry.target)) continue
+      stopObserving(entry.target)
+      if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches &&
+          !entry.target.matches(':focus-within')) {
+        entry.target.classList.add('motion-entering')
+      }
     }
-  }
+  })
+  pending.add(element)
+  observer.observe(element)
+}
+</script>
 
-  const motion = {
-    opacity: 1,
-    x: 0,
-    y: 0,
-    scale: 1,
-    transition: {
-      type: 'spring',
-      stiffness: 105,
-      damping: 20,
-      mass: 0.5,
-      delay: props.delay,
-    },
-  }
+<script setup>
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 
-  if (props.blur > 0) {
-    motion.filter = 'blur(0px)'
-  }
-
-  return motion
+defineProps({
+  as: { type: String, default: 'div' },
+  delayMs: { type: Number, default: 0 },
+  x: { type: Number, default: 0 },
+  y: { type: Number, default: 22 },
+  scale: { type: Number, default: 1 },
+  startOpacity: { type: Number, default: 0.15 },
 })
+
+const element = ref(null)
+const finish = () => element.value?.classList.remove('motion-entering')
+onMounted(() => observeEntry(element.value))
+onBeforeUnmount(() => stopObserving(element.value))
 </script>
 
 <template>
-  <component :is="as" v-motion :initial="initialMotion" :visible-once="visibleMotion" v-bind="$attrs">
+  <component
+    :is="as" ref="element"
+    :style="{ '--entry-delay': `${delayMs}ms`, '--entry-x': `${x}px`, '--entry-y': `${y}px`, '--entry-scale': scale, '--entry-opacity': startOpacity }"
+    @animationend.self="finish" @animationcancel.self="finish" @focusin="finish"
+  >
     <slot />
   </component>
 </template>

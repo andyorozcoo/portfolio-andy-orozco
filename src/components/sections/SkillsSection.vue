@@ -53,7 +53,7 @@ const handleTabKeydown = (event, id) => {
       </p>
     </MotionReveal>
 
-    <MotionReveal class="skills-explorer" :delay="0.06" :y="12" :scale="1">
+    <MotionReveal class="skills-explorer" :delay-ms="60" :y="12" :scale="1">
       <div ref="tabs" class="skills-tabs" role="tablist" aria-label="Categorías de habilidades" aria-orientation="horizontal">
         <button
           v-for="category in skillCategories"

@@ -1410,27 +1410,30 @@ body:has(.project-details-dialog[open]) { overflow: hidden; }
   min-height: 100vh;
 }
 
-@keyframes hero-rise {
+@keyframes section-entry {
   from {
-    opacity: 0;
-    transform: translateY(20px);
+    opacity: var(--entry-opacity);
+    transform: translate(calc(var(--entry-x) * var(--entry-travel)), calc(var(--entry-y) * var(--entry-travel))) scale(var(--entry-scale));
   }
 
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
   }
 }
 
-@keyframes hero-scale {
-  from {
-    opacity: 0;
-    transform: scale(0.94);
+@media (prefers-reduced-motion: no-preference) {
+  .motion-entering {
+    --entry-travel: 1;
+    animation: section-entry 590ms var(--ease-interface) var(--entry-delay) backwards;
   }
+}
 
-  to {
-    opacity: 1;
-    transform: scale(1);
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  .motion-entering {
+    --entry-travel: 0.5;
+    animation-duration: 500ms;
+    animation-delay: calc(var(--entry-delay) * 0.55);
   }
 }
 

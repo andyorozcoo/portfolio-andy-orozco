@@ -21,8 +21,8 @@ let typingTimer
 let restartTimer
 let visibilityObserver
 
-const reduceMotion =
-  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+const reduceMotion = ref(false)
+let motionPreference
 
 const clearTimers = () => {
   window.clearTimeout(typingTimer)
@@ -30,7 +30,7 @@ const clearTimers = () => {
 }
 
 const typeCode = () => {
-  if (!isInViewport.value) {
+  if (!isInViewport.value || reduceMotion.value) {
     clearTimers()
     return
   }
@@ -81,21 +81,28 @@ const setupVisibilityObserver = () => {
   visibilityObserver.observe(terminalRef.value)
 }
 
-onMounted(() => {
-  if (reduceMotion) {
+const syncMotionPreference = () => {
+  clearTimers()
+  reduceMotion.value = motionPreference.matches
+  if (reduceMotion.value) {
     typedCode.value = code
+    typedIndex = code.length
     isComplete.value = true
-    return
-  }
-
-  setupVisibilityObserver()
-
-  if (!visibilityObserver) {
+  } else {
     typeCode()
   }
+}
+
+onMounted(() => {
+  motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
+  motionPreference.addEventListener('change', syncMotionPreference)
+  setupVisibilityObserver()
+  if (visibilityObserver) isInViewport.value = false
+  syncMotionPreference()
 })
 
 onBeforeUnmount(() => {
+  motionPreference?.removeEventListener('change', syncMotionPreference)
   clearTimers()
   visibilityObserver?.disconnect()
 })

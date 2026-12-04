@@ -104,7 +104,7 @@ const openEvidence = (event, card) => {
           </div>
         </MotionReveal>
         <ol class="formation-list" role="list">
-          <MotionReveal v-for="(card, index) in aboutCards" :key="card.id" as="li" class="formation-milestone" :delay="index * 0.06" :y="18" :scale="1">
+          <MotionReveal v-for="(card, index) in aboutCards" :key="card.id" as="li" class="formation-milestone" :delay-ms="index * 60" :y="18" :scale="1">
             <div class="formation-node" aria-hidden="true"></div>
             <time class="formation-year" :datetime="card.year">
               <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
