@@ -1,5 +1,6 @@
 <script setup>
 import { defineAsyncComponent, reactive, shallowRef } from 'vue'
+import { useFormationProgress } from '../composables/useFormationProgress'
 import HeroSection from '../components/sections/HeroSection.vue'
 import ProjectsSection from '../components/sections/ProjectsSection.vue'
 import MotionReveal from '../components/ui/MotionReveal.vue'
@@ -58,6 +59,8 @@ const aboutCards = [
 ]
 
 const activeEvidence = shallowRef(null)
+const timeline = shallowRef(null)
+useFormationProgress(timeline)
 
 const openEvidence = (event, card) => {
   activeEvidence.value = { title: card.title, image: card.evidence, trigger: event.currentTarget }
@@ -103,8 +106,8 @@ const openEvidence = (event, card) => {
             <p>Mi experiencia combina el desarrollo de aplicaciones web y móviles, APIs REST, arquitectura de software y bases de datos, con un enfoque en la creación de soluciones funcionales, mantenibles y bien estructuradas.</p>
           </div>
         </MotionReveal>
-        <ol class="formation-list" role="list">
-          <MotionReveal v-for="(card, index) in aboutCards" :key="card.id" as="li" class="formation-milestone" :delay-ms="index * 60" :y="18" :scale="1">
+        <ol ref="timeline" class="formation-list" role="list">
+          <li v-for="(card, index) in aboutCards" :key="card.id" class="formation-milestone">
             <div class="formation-node" aria-hidden="true"></div>
             <time class="formation-year" :datetime="card.year">
               <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
@@ -112,7 +115,7 @@ const openEvidence = (event, card) => {
               </svg>
               {{ card.year }}
             </time>
-            <article class="formation-entry">
+            <MotionReveal as="article" class="formation-entry" :x="index % 2 === 0 ? -28 : 28" :y="0">
               <h3 class="text-xl font-semibold tracking-tight">{{ card.title }}</h3>
               <p class="mt-1 text-sm text-muted">{{ formationInstitution }}</p>
               <p class="mt-2.5 text-base leading-relaxed text-muted">{{ card.description }}</p>
@@ -126,8 +129,8 @@ const openEvidence = (event, card) => {
               >
                 Ver evidencia
               </button>
-            </article>
-          </MotionReveal>
+            </MotionReveal>
+          </li>
         </ol>
       </div>
 

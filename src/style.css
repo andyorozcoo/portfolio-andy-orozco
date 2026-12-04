@@ -403,13 +403,28 @@ article {
   margin: 2rem auto 0;
 }
 
-.formation-list::before {
+.formation-list::before,
+.formation-list::after {
   content: "";
   position: absolute;
-  inset-block: 0.5rem 0;
+  inset-block: 0;
   inset-inline-start: var(--timeline-axis);
   width: 1px;
-  background: linear-gradient(var(--color-brand-cyan), var(--color-line) 90%, transparent);
+  background: var(--color-line);
+  pointer-events: none;
+}
+
+.formation-list::after {
+  background: var(--color-brand-cyan);
+  transform-origin: top;
+  transform: scaleY(0);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .formation-list.is-tracking::after { transform: scaleY(var(--formation-progress, 0)); }
+  .formation-list.is-tracking .formation-node:not(.is-reached) {
+    background: var(--color-muted);
+    box-shadow: 0 0 0 4px var(--color-surface);
+  }
 }
 
 .formation-milestone {
@@ -921,10 +936,12 @@ article {
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .project-entry { transition: border-color 200ms var(--ease-interface); }
+  /* MotionReveal owns transform. The independent translate only lifts the surface. */
+  .project-entry { transition: translate 220ms var(--ease-interface), border-color 200ms var(--ease-interface); }
+  .project-entry:hover { translate: 0 -3px; }
   .project-cover img { transition: transform 220ms var(--ease-interface); }
-  .project-cover:hover img { transform: scale(1.02); }
-  .project-cover-open { transition: opacity 160ms var(--ease-interface); }
+  .project-entry:hover .project-cover img { transform: scale(1.035); }
+  .project-cover-open { transition: opacity 200ms var(--ease-interface); }
 }
 
 body:has(.project-details-dialog[open]) { overflow: hidden; }
@@ -1269,6 +1286,8 @@ body:has(.project-details-dialog[open]) { overflow: hidden; }
   gap: clamp(0.5rem, 1.5vw, 1rem);
 }
 .contact-channel {
+  position: relative;
+  isolation: isolate;
   display: grid;
   justify-items: center;
   align-content: start;
@@ -1277,12 +1296,34 @@ body:has(.project-details-dialog[open]) { overflow: hidden; }
   padding: 1rem 0.5rem;
   border: 1px solid var(--color-line);
   border-radius: var(--radius-control);
+  border-color: transparent;
+}
+.contact-channel::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  pointer-events: none;
+  border: 1px solid var(--color-line);
+  border-radius: inherit;
   background: var(--color-surface);
 }
 .contact-channel svg { margin-bottom: 0.375rem; }
-.contact-channel:hover, .contact-channel:focus-visible {
+.contact-channel:is(:hover, :focus-visible)::before {
   border-color: var(--color-brand-blue);
   background: var(--color-surface-soft);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .contact-channel::before {
+    transition: transform 200ms var(--ease-interface), background-color 200ms, border-color 200ms;
+  }
+  .contact-channel svg { transition: transform 200ms var(--ease-interface); }
+  .contact-channel:focus-visible::before { transform: translateY(-3px); }
+  .contact-channel:focus-visible svg { transform: translateY(-2px); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .contact-channel:hover::before { transform: translateY(-3px); }
+  .contact-channel:hover svg { transform: translateY(-2px); }
 }
 .site-footer { padding: 1rem 1.25rem 2rem; text-align: center; }
 

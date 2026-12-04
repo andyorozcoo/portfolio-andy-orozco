@@ -32,18 +32,18 @@ const channels = [
 </script>
 
 <template>
-  <MotionReveal class="section-container contact-layout" :y="16" :scale="1">
-    <header class="section-heading">
+  <div class="section-container contact-layout">
+    <MotionReveal as="header" class="section-heading" :y="16">
       <p class="section-eyebrow">Contacto</p>
       <h2 class="mt-3 font-semibold">Hablemos</h2>
       <p class="mt-3 text-pretty text-muted">
         Me interesa formar parte de equipos donde pueda aportar mis conocimientos en desarrollo de software, asumir nuevos retos y continuar creciendo profesionalmente.
       </p>
       <span class="contact-availability">Abierto a oportunidades profesionales</span>
-    </header>
+    </MotionReveal>
 
     <ul class="contact-channels" role="list">
-      <li v-for="channel in channels" :key="channel.href">
+      <MotionReveal v-for="(channel, index) in channels" :key="channel.href" as="li" :delay-ms="index * 90" :y="18">
         <a :href="channel.href" :target="channel.href.startsWith('https:') ? '_blank' : undefined" rel="noopener noreferrer" class="contact-channel">
           <svg aria-hidden="true" :viewBox="channel.viewBox || '0 0 24 24'" class="size-6 text-brand-blue" fill="currentColor">
             <path v-if="channel.label === 'Email'" :d="channel.icon" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
@@ -52,7 +52,7 @@ const channels = [
           <span class="font-semibold">{{ channel.label }}</span>
           <span class="text-sm text-muted">{{ channel.detail }}</span>
         </a>
-      </li>
+      </MotionReveal>
     </ul>
-  </MotionReveal>
+  </div>
 </template>
