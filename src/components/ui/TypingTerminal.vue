@@ -1,5 +1,5 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 const code = `const developer = {
   role: "Backend & Full Stack",
@@ -22,6 +22,8 @@ let restartTimer
 let visibilityObserver
 
 const reduceMotion = ref(false)
+const pageVisible = ref(!document.hidden)
+const playing = computed(() => isInViewport.value && pageVisible.value && !reduceMotion.value)
 let motionPreference
 
 const clearTimers = () => {
@@ -30,7 +32,7 @@ const clearTimers = () => {
 }
 
 const typeCode = () => {
-  if (!isInViewport.value || reduceMotion.value) {
+  if (!playing.value || document.hidden) {
     clearTimers()
     return
   }
@@ -38,7 +40,7 @@ const typeCode = () => {
   if (typedIndex >= code.length) {
     isComplete.value = true
     restartTimer = window.setTimeout(() => {
-      if (!isInViewport.value) {
+      if (!playing.value || document.hidden) {
         return
       }
 
@@ -55,6 +57,16 @@ const typeCode = () => {
   typingTimer = window.setTimeout(typeCode, 36)
 }
 
+const syncPlayback = () => {
+  clearTimers()
+  typeCode()
+}
+
+const syncVisibility = () => {
+  pageVisible.value = !document.hidden
+  syncPlayback()
+}
+
 const setupVisibilityObserver = () => {
   if (typeof IntersectionObserver === 'undefined' || !terminalRef.value) {
     return
@@ -64,16 +76,10 @@ const setupVisibilityObserver = () => {
     ([entry]) => {
       isInViewport.value = entry.isIntersecting
 
-      if (entry.isIntersecting) {
-        clearTimers()
-        typeCode()
-        return
-      }
-
-      clearTimers()
+      syncPlayback()
     },
     {
-      rootMargin: '80px 0px',
+      rootMargin: '0px',
       threshold: 0.1,
     },
   )
@@ -94,6 +100,7 @@ const syncMotionPreference = () => {
 }
 
 onMounted(() => {
+  document.addEventListener('visibilitychange', syncVisibility)
   motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
   motionPreference.addEventListener('change', syncMotionPreference)
   setupVisibilityObserver()
@@ -102,6 +109,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  document.removeEventListener('visibilitychange', syncVisibility)
   motionPreference?.removeEventListener('change', syncMotionPreference)
   clearTimers()
   visibilityObserver?.disconnect()
@@ -126,6 +134,7 @@ onBeforeUnmount(() => {
       <pre class="terminal-code col-start-1 row-start-1"><code>{{ typedCode }}</code><span
         v-if="!reduceMotion"
         class="ml-0.5 inline-block h-3.5 w-1 translate-y-0.5 animate-pulse bg-brand-cyan align-middle"
+        :style="{ animationPlayState: playing ? 'running' : 'paused' }"
         :class="isComplete ? 'opacity-70' : 'opacity-100'"
         aria-hidden="true"
       ></span></pre>
