@@ -37,9 +37,9 @@ const channels = [
       <p class="section-eyebrow">Contacto</p>
       <h2 class="mt-3 font-semibold">Hablemos</h2>
       <p class="mt-3 text-pretty text-muted">
-        Estoy abierto a nuevas oportunidades profesionales en desarrollo Backend, Full Stack y proyectos de ingeniería de software
+        Me interesa formar parte de equipos donde pueda aportar mis conocimientos en desarrollo de software, asumir nuevos retos y continuar creciendo profesionalmente.
       </p>
-      <span class="contact-availability">Disponible para trabajar</span>
+      <span class="contact-availability">Abierto a oportunidades profesionales</span>
     </header>
 
     <ul class="contact-channels" role="list">

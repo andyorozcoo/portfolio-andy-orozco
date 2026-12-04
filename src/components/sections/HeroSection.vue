@@ -26,7 +26,7 @@ const portraitBase = `${import.meta.env.BASE_URL}images/optimized/profile/profil
           </MotionReveal>
           <MotionReveal as="p" :delay-ms="270" :y="18" class="flex items-start gap-2.5 font-mono text-sm leading-relaxed text-brand-blue">
             <span class="mt-[0.5em] size-2 shrink-0 rounded-full bg-brand-cyan" aria-hidden="true"></span>
-            <span>Costa Rica · Disponible para trabajar</span>
+            <span>Costa Rica · Abierto a oportunidades profesionales</span>
           </MotionReveal>
         </div>
 
