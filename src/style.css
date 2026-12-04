@@ -1129,7 +1129,7 @@ body:has(.project-details-dialog[open]) { overflow: hidden; }
 .skill-tab:last-child { margin-inline-end: auto; }
 
 .skill-tab:hover,
-.skill-tab[aria-selected="true"] { color: var(--color-foreground); }
+.skill-tab[aria-current="true"] { color: var(--color-foreground); }
 
 .skill-tab:focus-visible { outline-offset: -4px; }
 
@@ -1144,7 +1144,7 @@ body:has(.project-details-dialog[open]) { overflow: hidden; }
   transform: scaleX(0);
 }
 
-.skill-tab[aria-selected="true"]::after {
+.skill-tab[aria-current="true"]::after {
   opacity: 1;
   transform: scaleX(1);
 }

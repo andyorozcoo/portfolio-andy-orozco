@@ -1,11 +1,19 @@
 <script setup>
-import { ref } from 'vue'
+import { nextTick, ref } from 'vue'
 import MotionReveal from '../ui/MotionReveal.vue'
-import SkillCard from '../ui/SkillCard.vue'
+import SkillMarquee from '../ui/SkillMarquee.vue'
 import { skillCategories } from '../../data/skills'
 
 const activeCategoryId = ref(skillCategories[0].id)
 const tabs = ref(null)
+const marquee = ref(null)
+
+const syncCategory = async (id) => {
+  activeCategoryId.value = id
+  await nextTick()
+  const button = tabs.value?.querySelector('[aria-current="true"]')
+  if (button) revealTab(button)
+}
 
 const revealTab = (tab) => {
   const viewport = tabs.value
@@ -19,7 +27,7 @@ const revealTab = (tab) => {
 }
 
 const selectTab = (tab, id) => {
-  activeCategoryId.value = id
+  marquee.value?.navigate(id)
   revealTab(tab)
 }
 
@@ -54,37 +62,24 @@ const handleTabKeydown = (event, id) => {
     </MotionReveal>
 
     <MotionReveal class="skills-explorer" :delay-ms="60" :y="12" :scale="1">
-      <div ref="tabs" class="skills-tabs" role="tablist" aria-label="Categorías de habilidades" aria-orientation="horizontal">
+      <nav ref="tabs" class="skills-tabs" aria-label="Categorías de habilidades">
         <button
           v-for="category in skillCategories"
           :id="`skills-tab-${category.id}`"
           :key="category.id"
           type="button"
-          role="tab"
-          :aria-selected="activeCategoryId === category.id"
-          :aria-controls="`skills-panel-${category.id}`"
+          :aria-current="activeCategoryId === category.id ? 'true' : undefined"
+          aria-controls="skills-track"
           class="skill-tab"
-          :tabindex="activeCategoryId === category.id ? 0 : -1"
           @keydown="handleTabKeydown($event, category.id)"
           @focus="revealTab($event.currentTarget)"
           @click="selectTab($event.currentTarget, category.id)"
         >
           {{ category.label }}
         </button>
-      </div>
-      <div
-        v-for="category in skillCategories"
-        v-show="activeCategoryId === category.id"
-        :id="`skills-panel-${category.id}`"
-        :key="category.id"
-        class="skills-panel"
-        role="tabpanel"
-        tabindex="0"
-        :aria-labelledby="`skills-tab-${category.id}`"
-      >
-        <ul v-if="activeCategoryId === category.id" class="skills-grid" role="list">
-          <SkillCard v-for="skill in category.skills" :key="skill.name" :skill="skill" />
-        </ul>
+      </nav>
+      <div class="skills-panel">
+        <SkillMarquee ref="marquee" :categories="skillCategories" @category-change="syncCategory" />
       </div>
     </MotionReveal>
   </div>
