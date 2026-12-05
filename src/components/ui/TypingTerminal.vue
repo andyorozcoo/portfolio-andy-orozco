@@ -129,7 +129,7 @@ onBeforeUnmount(() => {
     </div>
 
     <!-- Keep the complete text in the layout while the visible text is typed. -->
-    <div class="grid grid-cols-1">
+    <div class="terminal-content grid grid-cols-1">
       <pre class="terminal-code invisible col-start-1 row-start-1" aria-hidden="true"><code>{{ code }}</code></pre>
       <pre class="terminal-code col-start-1 row-start-1"><code>{{ typedCode }}</code><span
         v-if="!reduceMotion"

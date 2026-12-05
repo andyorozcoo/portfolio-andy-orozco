@@ -70,8 +70,8 @@ const portraitBase = `${import.meta.env.BASE_URL}images/optimized/profile/profil
       <div class="hero-workspace">
         <div class="hero-portrait">
           <img
-            :src="`${portraitBase}-480.jpg`"
-            :srcset="`${portraitBase}-480.jpg 480w, ${portraitBase}-816.jpg 816w`"
+            :src="`${portraitBase}-480.webp`"
+            :srcset="`${portraitBase}-480.webp 480w, ${portraitBase}-640.webp 640w, ${portraitBase}-816.webp 816w`"
             sizes="(min-width: 440px) 25rem, calc(100vw - 2.5rem)"
             width="480"
             height="640"

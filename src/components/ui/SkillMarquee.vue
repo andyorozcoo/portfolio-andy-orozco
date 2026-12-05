@@ -30,6 +30,8 @@ let resizeObserver
 let visibilityObserver
 let activeCategory
 let disposed = false
+let measurementFrame = 0
+let measuredMode
 
 const running = computed(() => animated.value && inView.value && pageVisible.value &&
   !paused.value && (interactionResumed.value || (!hovered.value && !focused.value)))
@@ -97,19 +99,25 @@ watch([running, inView, pageVisible], syncPlayback)
 
 function measure() {
   if (disposed) return
-  const fraction = distance ? position() % distance / distance : 0
-  finishNavigation()
-  loop?.cancel()
-  loop = undefined
   const sequence = track.value.querySelector('ul')
-  distance = sequence.getBoundingClientRect().width
+  const nextDistance = sequence.getBoundingClientRect().width
   const entries = sequence.children
   let index = 0
-  boundaries = props.categories.map(category => {
+  const nextBoundaries = props.categories.map(category => {
     const offset = entries[index].offsetLeft - entries[0].offsetLeft
     index += category.skills.length
     return { id: category.id, offset }
   })
+  const unchanged = nextDistance === distance && measuredMode === animated.value &&
+    nextBoundaries.every((boundary, i) => boundary.id === boundaries[i]?.id && boundary.offset === boundaries[i]?.offset)
+  if (unchanged) return
+  const fraction = distance ? position() % distance / distance : 0
+  finishNavigation()
+  loop?.cancel()
+  loop = undefined
+  distance = nextDistance
+  boundaries = nextBoundaries
+  measuredMode = animated.value
   if (animated.value && distance) {
     viewport.value.scrollLeft = 0
     loop = track.value.animate(
@@ -120,6 +128,14 @@ function measure() {
     loop.currentTime = fraction * distance / speed * 1000
   }
   syncPlayback()
+}
+
+function queueMeasurement() {
+  if (disposed || measurementFrame) return
+  measurementFrame = window.requestAnimationFrame(() => {
+    measurementFrame = 0
+    measure()
+  })
 }
 
 function navigate(id) {
@@ -156,15 +172,16 @@ function updateMotion() {
 }
 watch(animated, async () => {
   await nextTick()
-  measure()
+  queueMeasurement()
 })
 
 onMounted(() => {
-  measure()
   if ('ResizeObserver' in window) {
-    resizeObserver = new ResizeObserver(measure)
+    resizeObserver = new ResizeObserver(queueMeasurement)
     resizeObserver.observe(viewport.value)
     resizeObserver.observe(track.value.querySelector('ul'))
+  } else {
+    queueMeasurement()
   }
   if ('IntersectionObserver' in window) {
     visibilityObserver = new IntersectionObserver(([entry]) => { inView.value = entry.isIntersecting })
@@ -176,6 +193,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   disposed = true
+  window.cancelAnimationFrame(measurementFrame)
   window.clearTimeout(timer)
   navigation?.cancel()
   loop?.cancel()
