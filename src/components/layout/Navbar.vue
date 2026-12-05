@@ -1,15 +1,19 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
+import LanguageSelector from '../ui/LanguageSelector.vue'
+import { useI18n } from '../../i18n'
 
 const route = useRoute()
+const { locale, t } = useI18n()
+const ownerName = 'Andy Orozco Castro'
 
 const navLinks = [
-  { href: '#experiencia', label: 'Experiencia' },
-  { href: '#proyecto', label: 'Proyectos' },
-  { href: '#habilidades', label: 'Habilidades' },
-  { href: '#sobre-mi', label: 'Sobre mí' },
-  { href: '#contacto', label: 'Contacto' },
+  { href: '#experiencia', label: 'navigation.experience' },
+  { href: '#proyecto', label: 'navigation.projects' },
+  { href: '#habilidades', label: 'navigation.skills' },
+  { href: '#sobre-mi', label: 'navigation.about' },
+  { href: '#contacto', label: 'navigation.contact' },
 ]
 
 const sectionIds = ['inicio', ...navLinks.map(({ href }) => href.slice(1))]
@@ -151,6 +155,8 @@ watch(() => route.name, () => {
   invalidateLayout()
 }, { flush: 'post' })
 
+watch(locale, invalidateLayout, { flush: 'post' })
+
 watch(() => route.fullPath, () => {
   if (isMenuOpen.value) {
     closeMenu()
@@ -188,10 +194,10 @@ onBeforeUnmount(() => {
     class="site-header fixed inset-x-0 top-0 z-50"
     :class="{ 'is-scrolled': isScrolled }"
   >
-    <nav ref="navRow" aria-label="Navegación principal" class="site-nav">
+    <nav ref="navRow" :aria-label="t('navigation.label')" class="site-nav">
       <RouterLink
         :to="{ path: '/', hash: '#inicio' }"
-        aria-label="Andy Orozco Castro, inicio"
+        :aria-label="t('navigation.home', { name: ownerName })"
         :aria-current="activeSection === 'inicio' ? 'location' : 'false'"
         class="nav-identity group"
         @click="closeMenuOnLink"
@@ -215,7 +221,7 @@ onBeforeUnmount(() => {
           </span>
         </span>
         <span class="text-sm font-semibold tracking-[-0.02em] text-foreground">
-          Andy Orozco Castro
+          {{ ownerName }}
         </span>
       </RouterLink>
 
@@ -229,7 +235,7 @@ onBeforeUnmount(() => {
           :class="{ 'is-active': activeSection === link.href.slice(1) }"
           :aria-current="activeSection === link.href.slice(1) ? 'location' : 'false'"
         >
-          {{ link.label }}
+          {{ t(link.label) }}
         </RouterLink>
         <span
           v-if="indicatorStyle"
@@ -240,13 +246,17 @@ onBeforeUnmount(() => {
         ></span>
       </div>
 
+      <div class="hidden shrink-0 lg:block">
+        <LanguageSelector />
+      </div>
+
       <button
         ref="menuToggle"
         type="button"
         class="nav-toggle ml-auto lg:hidden"
         :aria-expanded="isMenuOpen"
         aria-controls="mobile-navigation"
-        :aria-label="isMenuOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'"
+        :aria-label="t(isMenuOpen ? 'navigation.closeMenu' : 'navigation.openMenu')"
         @click="isMenuOpen = !isMenuOpen"
       >
         <svg v-if="!isMenuOpen" viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.7">
@@ -281,9 +291,12 @@ onBeforeUnmount(() => {
             :class="activeSection === link.href.slice(1) ? 'bg-brand-cyan/10 text-brand-cyan' : 'text-muted hover:bg-white/5 hover:text-foreground'"
             @click="closeMenuOnLink"
           >
-            {{ link.label }}
+            {{ t(link.label) }}
             <span v-if="activeSection === link.href.slice(1)" class="size-1.5 rounded-full bg-brand-cyan"></span>
           </RouterLink>
+          <div class="mt-3 self-start">
+            <LanguageSelector />
+          </div>
         </div>
       </div>
     </Transition>
