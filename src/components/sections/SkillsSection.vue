@@ -1,8 +1,11 @@
 <script setup>
+import { useI18n } from '../../i18n'
 import { nextTick, ref } from 'vue'
 import MotionReveal from '../ui/MotionReveal.vue'
 import SkillMarquee from '../ui/SkillMarquee.vue'
 import { skillCategories } from '../../data/skills'
+
+const { t } = useI18n()
 
 const activeCategoryId = ref(skillCategories[0].id)
 const tabs = ref(null)
@@ -54,15 +57,15 @@ const handleTabKeydown = (event, id) => {
     <MotionReveal as="header" class="section-heading mb-8" :y="16" :scale="1">
       <p class="section-eyebrow">Stack</p>
       <h2 class="mt-3 text-2xl font-semibold tracking-[-0.03em] text-foreground sm:text-4xl">
-        Habilidades técnicas
+        {{ t('skills.heading') }}
       </h2>
       <p class="mt-3 text-sm leading-relaxed text-muted sm:text-base">
-        Tecnologías y herramientas que utilizo para construir aplicaciones web, móviles y servicios backend.
+        {{ t('skills.description') }}
       </p>
     </MotionReveal>
 
     <MotionReveal class="skills-explorer" :delay-ms="60" :y="12" :scale="1">
-      <nav ref="tabs" class="skills-tabs" aria-label="Categorías de habilidades">
+      <nav ref="tabs" class="skills-tabs" :aria-label="t('skills.categories')">
         <button
           v-for="category in skillCategories"
           :id="`skills-tab-${category.id}`"
@@ -75,7 +78,7 @@ const handleTabKeydown = (event, id) => {
           @focus="revealTab($event.currentTarget)"
           @click="selectTab($event.currentTarget, category.id)"
         >
-          {{ category.label }}
+          {{ t(category.label) }}
         </button>
       </nav>
       <div class="skills-panel">

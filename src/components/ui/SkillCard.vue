@@ -1,4 +1,7 @@
 <script setup>
+import { useI18n } from '../../i18n'
+
+const { t } = useI18n()
 const logoDirectory = `${import.meta.env.BASE_URL}images/skills/`
 
 defineProps({
@@ -51,6 +54,6 @@ defineProps({
         stroke-linejoin="round"
       />
     </svg>
-    <span class="skill-name" :class="{ 'skill-name--dotnet': skill.textStyle === 'dotnet' }">{{ skill.name }}</span>
+    <span class="skill-name" :class="{ 'skill-name--dotnet': skill.textStyle === 'dotnet' }">{{ t(skill.name) }}</span>
   </li>
 </template>

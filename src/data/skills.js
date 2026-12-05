@@ -44,7 +44,7 @@ import {
 export const skillCategories = [
   {
     id: 'backend',
-    label: 'Backend',
+    label: 'skills.backend',
     skills: [
       { name: 'C#', logo: 'csharp.svg', context: 'academic', projectIds: ['matchgo', 'cima'] },
       { name: '.NET', logo: 'dotnet.svg', context: 'academic', projectIds: ['matchgo'] },
@@ -69,7 +69,7 @@ export const skillCategories = [
   },
   {
     id: 'databases',
-    label: 'Bases de datos',
+    label: 'skills.databases',
     skills: [
       { name: 'SQL Server', logo: 'sqlserver.svg', context: 'academic', projectIds: ['cima'] },
       {
@@ -85,7 +85,7 @@ export const skillCategories = [
   },
   {
     id: 'frontend',
-    label: 'Frontend',
+    label: 'skills.frontend',
     skills: [
       { name: 'Vue.js', logo: 'vuejs.svg', context: 'applied', projectIds: ['beto-y-mas'], sourcePaths: ['package.json'] },
       { name: 'React', icon: siReact, context: 'academic', projectIds: ['matchgo'] },
@@ -99,7 +99,7 @@ export const skillCategories = [
   },
   {
     id: 'mobile',
-    label: 'Móvil',
+    label: 'skills.mobile',
     skills: [
       { name: 'Kotlin', logo: 'kotlin.svg', context: 'academic', projectIds: ['cima'] },
       { name: 'Jetpack Compose', logo: 'jetpackcompose.svg', context: 'academic', projectIds: ['cima'] },
@@ -108,17 +108,17 @@ export const skillCategories = [
   },
   {
     id: 'architecture',
-    label: 'Arquitectura',
+    label: 'skills.architecture',
     skills: [
       { name: 'Clean Architecture', context: 'academic', projectIds: ['cima'] },
-      { name: 'Microservicios', context: 'academic', projectIds: ['matchgo'] },
+      { name: 'skills.microservices', context: 'academic', projectIds: ['matchgo'] },
       { name: 'MVC', context: 'knowledge' },
       { name: 'MVVM', context: 'academic', projectIds: ['cima'] },
     ],
   },
   {
     id: 'tools',
-    label: 'Herramientas',
+    label: 'skills.tools',
     skills: [
       {
         name: 'Docker',
@@ -142,7 +142,7 @@ export const skillCategories = [
   },
   {
     id: 'methodologies',
-    label: 'Metodologías',
+    label: 'skills.methodologies',
     // Iconos conceptuales locales, no logotipos de marcas u organizaciones.
     skills: [
       { name: 'Scrum', logo: 'scrum.svg', context: 'applied', projectIds: ['cr-homes-realty'], experienceIds: ['flameware'] },

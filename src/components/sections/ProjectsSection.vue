@@ -1,12 +1,15 @@
 <script setup>
+import { useI18n } from '../../i18n'
 import { ref, shallowRef } from 'vue'
 import { projects } from '../../data/projects'
 import MotionReveal from '../ui/MotionReveal.vue'
 
+const { t } = useI18n()
+
 const categoryLabels = {
-  professional: 'Proyecto profesional',
-  'university-business': 'Proyecto universitario aplicado a una empresa',
-  university: 'Proyecto universitario',
+  professional: 'projects.category.professional',
+  'university-business': 'projects.category.university-business',
+  university: 'projects.category.university',
 }
 
 const featuredTechnologies = new Set([
@@ -52,8 +55,8 @@ const openDetail = async (event, project, image) => {
 <template>
   <div class="section-container">
     <MotionReveal as="header" class="section-heading projects-heading" :y="14" :scale="1">
-      <p class="section-eyebrow">Proyectos</p>
-      <h2 id="projects-heading" class="mt-3 font-semibold">Proyectos destacados</h2>
+      <p class="section-eyebrow">{{ t('navigation.projects') }}</p>
+      <h2 id="projects-heading" class="mt-3 font-semibold">{{ t('projects.heading') }}</h2>
     </MotionReveal>
 
     <div class="projects-layout">
@@ -74,7 +77,7 @@ const openDetail = async (event, project, image) => {
             type="button"
             class="project-cover"
             aria-haspopup="dialog"
-            :aria-label="`Ampliar ${image.title} de ${project.title}`"
+            :aria-label="t('projects.expandEvidence', { image: t(image.title), project: project.title })"
             @click="openDetail($event, project, image)"
           >
             <img
@@ -89,11 +92,11 @@ const openDetail = async (event, project, image) => {
           </button>
 
           <div v-if="project.architectureFlow" class="project-architecture-cover">
-            <p class="editorial-meta text-brand-blue">Arquitectura</p>
-            <ol class="project-architecture-flow" aria-label="Arquitectura" role="list">
+            <p class="editorial-meta text-brand-blue">{{ t('projects.architecture') }}</p>
+            <ol class="project-architecture-flow" :aria-label="t('projects.architecture')" role="list">
               <li v-for="(node, nodeIndex) in project.architectureFlow" :key="node">
                 <span v-if="nodeIndex" class="project-architecture-arrow" aria-hidden="true">→</span>
-                {{ node }}
+                {{ t(node) }}
               </li>
             </ol>
           </div>
@@ -103,21 +106,21 @@ const openDetail = async (event, project, image) => {
           <h3 :id="`project-title-${project.id}`" class="project-title">{{ project.title }}</h3>
           <div class="project-byline">
             <p class="editorial-meta project-category">
-              {{ categoryLabels[project.context.type] }}<span v-if="project.context.organization"> · {{ project.context.organization }}</span>
+              {{ t(categoryLabels[project.context.type]) }}<span v-if="project.context.organization"> · {{ project.context.organization }}</span>
             </p>
-            <p class="project-role">{{ project.role }}</p>
+            <p class="project-role">{{ t(project.role) }}</p>
           </div>
-          <p class="project-summary">{{ project.solution }}</p>
-          <ul class="project-stack" aria-label="Tecnologías principales" role="list">
+          <p class="project-summary">{{ t(project.solution) }}</p>
+          <ul class="project-stack" :aria-label="t('projects.mainTechnologies')" role="list">
             <li v-for="technology in stack" :key="technology">{{ technology }}</li>
           </ul>
 
           <div class="project-entry-footer">
             <div class="project-entry-status">
-              <span class="project-availability">{{ project.availability }}</span>
+              <span class="project-availability">{{ t(project.availability) }}</span>
               <p v-for="recognition in project.recognitions" :key="recognition.event" class="project-recognition">
-                <strong>{{ recognition.title }} · {{ recognition.event }}</strong>
-                <span v-if="recognition.recipient === 'equipo'">Reconocimiento del equipo</span>
+                <strong>{{ t(recognition.title) }} · {{ recognition.event }}</strong>
+                <span v-if="recognition.recipient === 'equipo'">{{ t('projects.teamRecognition') }}</span>
               </p>
             </div>
             <div class="project-entry-actions">
@@ -125,11 +128,11 @@ const openDetail = async (event, project, image) => {
                 type="button"
                 class="premium-button-secondary"
                 aria-haspopup="dialog"
-                :aria-label="`Ver detalle de ${project.title}`"
+                :aria-label="t('projects.viewDetailsFor', { project: project.title })"
                 :aria-busy="loadingId === project.id"
                 @click="openDetail($event, project)"
               >
-                Ver detalle
+                {{ t('projects.viewDetails') }}
               </button>
               <a
                 v-if="project.links?.website"
@@ -138,11 +141,11 @@ const openDetail = async (event, project, image) => {
                 rel="noopener noreferrer"
                 class="text-link project-site-link"
               >
-                Visitar sitio web <span aria-hidden="true">↗</span>
+                {{ t('projects.visitWebsite') }} <span aria-hidden="true">↗</span>
               </a>
             </div>
             <p v-if="errorId === project.id" role="status" class="text-sm text-muted">
-              No se pudo abrir el detalle. Puedes intentarlo de nuevo.
+              {{ t('projects.openError') }}
             </p>
           </div>
         </div>

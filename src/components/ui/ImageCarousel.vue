@@ -1,5 +1,8 @@
 <script setup>
+import { useI18n } from '../../i18n'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+
+const { t } = useI18n()
 
 const props = defineProps({
   items: {
@@ -132,14 +135,14 @@ const onTouchEnd = (event) => {
   <div v-if="items.length" class="university-gallery"
     @pointerenter="hovered = $event.pointerType !== 'touch'" @pointerleave="hovered = false"
     @focusin="focused = true" @focusout="focused = $event.currentTarget.contains($event.relatedTarget)">
-    <div ref="stage" class="university-stage" role="group" aria-roledescription="carrusel" aria-label="Fotografías universitarias"
+    <div ref="stage" class="university-stage" role="group" :aria-roledescription="t('gallery.carousel')" :aria-label="t('gallery.universityPhotos')"
       :style="{ '--slide-enter': direction > 0 ? '100%' : '-100%', '--slide-leave': direction > 0 ? '-100%' : '100%' }"
       @keydown="onKeydown" @touchstart.passive="onTouchStart" @touchend="onTouchEnd" @touchcancel="touchStart = null; touching = false">
       <button
         type="button"
         class="university-slide"
         aria-haspopup="dialog"
-        :aria-label="`Ampliar: ${activeImage.title}`"
+        :aria-label="t('gallery.expandPhoto', { title: t(activeImage.title) })"
         @click="openGallery"
       >
         <Transition name="university-shift">
@@ -147,31 +150,31 @@ const onTouchEnd = (event) => {
             v-if="!unavailableImages.has(activeImage.src)"
             :key="activeImage.src"
             :src="activeImage.src"
-            :alt="activeImage.alt"
+            :alt="t(activeImage.alt)"
             :width="activeImage.width"
             :height="activeImage.height"
             :loading="inView ? 'eager' : 'lazy'"
             decoding="async"
             @error="unavailableImages.add($event.currentTarget.getAttribute('src'))"
           />
-          <span v-else>Sin foto</span>
+          <span v-else>{{ t('gallery.noPhoto') }}</span>
         </Transition>
-        <span class="university-expand" aria-hidden="true">⛶ Ampliar</span>
+        <span class="university-expand" aria-hidden="true">⛶ {{ t('gallery.expand') }}</span>
       </button>
       <template v-if="items.length > 1">
-        <button class="university-arrow previous" type="button" aria-label="Fotografía anterior" @click="step(-1)">‹</button>
-        <button class="university-arrow next" type="button" aria-label="Fotografía siguiente" @click="step(1)">›</button>
+        <button class="university-arrow previous" type="button" :aria-label="t('gallery.previousPhoto')" @click="step(-1)">‹</button>
+        <button class="university-arrow next" type="button" :aria-label="t('gallery.nextPhoto')" @click="step(1)">›</button>
       </template>
     </div>
 
     <div class="university-gallery-footer">
       <p class="university-caption" :aria-live="playing ? 'off' : 'polite'" aria-atomic="true">
-        <span class="editorial-meta text-brand-blue">{{ activeIndex + 1 }} de {{ items.length }}</span>
-        {{ activeImage.title }}
+        <span class="editorial-meta text-brand-blue">{{ t('common.position', { current: activeIndex + 1, total: items.length }) }}</span>
+        {{ t(activeImage.title) }}
       </p>
       <button v-if="items.length > 1 && !reducedMotion" type="button" class="gallery-control"
-        :aria-label="paused ? 'Reanudar pase automático' : 'Pausar pase automático'"
-        :title="paused ? 'Reanudar pase automático' : 'Pausar pase automático'" @click="paused = !paused">
+        :aria-label="t(paused ? 'gallery.resumeAutoplay' : 'gallery.pauseAutoplay')"
+        :title="t(paused ? 'gallery.resumeAutoplay' : 'gallery.pauseAutoplay')" @click="paused = !paused">
         <svg aria-hidden="true" viewBox="0 0 24 24" class="size-4" fill="currentColor">
           <path :d="paused ? 'M7 4l13 8-13 8z' : 'M6 4h4v16H6z M14 4h4v16h-4z'" />
         </svg>
@@ -182,7 +185,7 @@ const onTouchEnd = (event) => {
       <dialog
         ref="dialog"
         class="gallery-dialog"
-        aria-label="Galería universitaria"
+        :aria-label="t('gallery.university')"
         @click.self="dialog.close()"
         @close="restoreFocus"
         @keydown="onKeydown"
@@ -190,9 +193,9 @@ const onTouchEnd = (event) => {
         <div class="gallery-dialog-inner" v-if="activeImage">
           <header class="gallery-dialog-bar">
             <p class="editorial-meta text-brand-blue" aria-live="polite" aria-atomic="true">
-              {{ activeIndex + 1 }} de {{ items.length }} · {{ activeImage.title }}
+              {{ t('common.position', { current: activeIndex + 1, total: items.length }) }} · {{ t(activeImage.title) }}
             </p>
-            <button ref="closeButton" class="gallery-control" type="button" aria-label="Cerrar galería" autofocus @click="dialog.close()">
+            <button ref="closeButton" class="gallery-control" type="button" :aria-label="t('gallery.close')" autofocus @click="dialog.close()">
               <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8">
                 <path stroke-linecap="round" d="M6 6l12 12M18 6 6 18" />
               </svg>
@@ -207,22 +210,22 @@ const onTouchEnd = (event) => {
                     v-if="isOpen && !unavailableImages.has(activeImage.src)"
                     :key="activeImage.src"
                     :src="activeImage.src"
-                    :alt="activeImage.alt"
+                    :alt="t(activeImage.alt)"
                     :width="activeImage.width"
                     :height="activeImage.height"
                     decoding="async"
                     @error="unavailableImages.add($event.currentTarget.getAttribute('src'))"
                   />
-                  <p v-else-if="isOpen" class="gallery-unavailable">Imagen pendiente</p>
+                  <p v-else-if="isOpen" class="gallery-unavailable">{{ t('gallery.unavailable') }}</p>
                 </Transition>
               </div>
             </div>
-            <figcaption v-if="activeImage.description" class="text-sm text-muted">{{ activeImage.description }}</figcaption>
+            <figcaption v-if="activeImage.description" class="text-sm text-muted">{{ t(activeImage.description) }}</figcaption>
           </figure>
 
           <div v-if="items.length > 1" class="gallery-dialog-controls">
-            <button class="premium-button-secondary" type="button" @click="step(-1)">Anterior</button>
-            <button class="premium-button-secondary" type="button" @click="step(1)">Siguiente</button>
+            <button class="premium-button-secondary" type="button" @click="step(-1)">{{ t('gallery.previous') }}</button>
+            <button class="premium-button-secondary" type="button" @click="step(1)">{{ t('gallery.next') }}</button>
           </div>
         </div>
       </dialog>

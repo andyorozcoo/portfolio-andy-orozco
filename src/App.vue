@@ -4,7 +4,9 @@ import { RouterView } from 'vue-router'
 import Footer from './components/layout/Footer.vue'
 import Navbar from './components/layout/Navbar.vue'
 import SpaceBackground from './components/layout/SpaceBackground.vue'
+import { useI18n } from './i18n'
 
+const { t } = useI18n()
 const mainContent = ref(null)
 
 const skipToContent = () => {
@@ -15,7 +17,7 @@ const skipToContent = () => {
 
 <template>
   <div class="relative isolate flex min-h-screen flex-col overflow-x-hidden bg-space text-foreground">
-    <a href="#contenido" class="skip-link" @click.prevent="skipToContent">Saltar al contenido</a>
+    <a href="#contenido" class="skip-link" @click.prevent="skipToContent">{{ t('accessibility.skipToContent') }}</a>
     <SpaceBackground />
 
     <Navbar />

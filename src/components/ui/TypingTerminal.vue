@@ -1,16 +1,19 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { useI18n } from '../../i18n'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-const code = `const developer = {
+const { t } = useI18n()
+
+const code = computed(() => `const developer = {
   role: "Backend & Full Stack",
   stack: [
     "Laravel", "ASP.NET Core",
     "Vue.js", "SQL"
   ],
   tools: ["Docker", "Git"],
-  focus: "Software Architecture",
+  focus: "${t('terminal.focus')}",
   openToWork: true
-};`
+};`)
 
 const typedCode = ref('')
 const isComplete = ref(false)
@@ -37,7 +40,7 @@ const typeCode = () => {
     return
   }
 
-  if (typedIndex >= code.length) {
+  if (typedIndex >= code.value.length) {
     isComplete.value = true
     restartTimer = window.setTimeout(() => {
       if (!playing.value || document.hidden) {
@@ -52,7 +55,7 @@ const typeCode = () => {
     return
   }
 
-  typedCode.value += code[typedIndex]
+  typedCode.value += code.value[typedIndex]
   typedIndex += 1
   typingTimer = window.setTimeout(typeCode, 36)
 }
@@ -91,13 +94,18 @@ const syncMotionPreference = () => {
   clearTimers()
   reduceMotion.value = motionPreference.matches
   if (reduceMotion.value) {
-    typedCode.value = code
-    typedIndex = code.length
+    typedCode.value = code.value
+    typedIndex = code.value.length
     isComplete.value = true
   } else {
     typeCode()
   }
 }
+
+watch(code, (text) => {
+  typedIndex = isComplete.value ? text.length : Math.min(typedIndex, text.length)
+  typedCode.value = text.slice(0, typedIndex)
+})
 
 onMounted(() => {
   document.addEventListener('visibilitychange', syncVisibility)

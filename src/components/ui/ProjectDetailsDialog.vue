@@ -1,5 +1,8 @@
 <script setup>
+import { useI18n } from '../../i18n'
 import { computed, nextTick, onMounted, ref } from 'vue'
+
+const { t } = useI18n()
 
 const props = defineProps({
   project: { type: Object, required: true },
@@ -87,48 +90,48 @@ const onTouchEnd = (event) => {
         <header class="project-dialog-header">
           <div>
             <h2 id="project-detail-heading" ref="heading" tabindex="-1">{{ project.title }}</h2>
-            <p v-if="!activeImage" class="project-dialog-context">{{ project.context.description }}</p>
+            <p v-if="!activeImage" class="project-dialog-context">{{ t(project.context.description) }}</p>
             <p v-else class="project-dialog-context" aria-live="polite" aria-atomic="true">
-              {{ activeIndex + 1 }} de {{ evidence.length }} · {{ activeImage.title }}
+              {{ t('common.position', { current: activeIndex + 1, total: evidence.length }) }} · {{ t(activeImage.title) }}
             </p>
           </div>
-          <button type="button" class="gallery-control" aria-label="Cerrar detalle" @click="dialog.close()">
+          <button type="button" class="gallery-control" :aria-label="t('projects.closeDetails')" @click="dialog.close()">
             <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
               <path stroke-linecap="round" d="M6 6l12 12M18 6 6 18" />
             </svg>
           </button>
         </header>
 
-        <div v-show="!activeImage" class="project-detail-content" tabindex="0" role="region" aria-label="Información del proyecto">
+        <div v-show="!activeImage" class="project-detail-content" tabindex="0" role="region" :aria-label="t('projects.detailsRegion')">
           <div class="project-detail-meta">
             <div>
-              <p class="editorial-meta text-muted">Rol individual</p>
-              <p class="font-semibold">{{ project.role }}</p>
+              <p class="editorial-meta text-muted">{{ t('projects.individualRole') }}</p>
+              <p class="font-semibold">{{ t(project.role) }}</p>
             </div>
-            <p class="project-availability">{{ project.availability }}</p>
+            <p class="project-availability">{{ t(project.availability) }}</p>
           </div>
 
           <div class="project-detail-brief">
             <section>
-              <h3>Problema</h3>
-              <p>{{ project.problem }}</p>
+              <h3>{{ t('projects.problem') }}</h3>
+              <p>{{ t(project.problem) }}</p>
             </section>
             <section>
-              <h3>Solución</h3>
-              <p>{{ project.solution }}</p>
+              <h3>{{ t('projects.solution') }}</h3>
+              <p>{{ t(project.solution) }}</p>
             </section>
           </div>
 
           <section>
-            <h3>Aportes individuales</h3>
+            <h3>{{ t('projects.contributions') }}</h3>
             <ul class="project-detail-contributions">
-              <li v-for="contribution in project.contributions" :key="contribution">{{ contribution }}</li>
+              <li v-for="contribution in project.contributions" :key="contribution">{{ t(contribution) }}</li>
             </ul>
           </section>
 
           <section v-if="project.architecture">
-            <h3>Arquitectura</h3>
-            <p>{{ project.architecture }}</p>
+            <h3>{{ t('projects.architecture') }}</h3>
+            <p>{{ t(project.architecture) }}</p>
           </section>
 
           <section>
@@ -137,24 +140,24 @@ const onTouchEnd = (event) => {
           </section>
 
           <section v-if="project.features?.length">
-            <h3>Funcionalidades del equipo</h3>
-            <p v-for="feature in project.features" :key="feature">{{ feature }}</p>
+            <h3>{{ t('projects.teamFeatures') }}</h3>
+            <p v-for="feature in project.features" :key="feature">{{ t(feature) }}</p>
           </section>
 
           <section v-if="project.recognitions?.length">
-            <h3>Reconocimiento</h3>
+            <h3>{{ t('projects.recognition') }}</h3>
             <p v-for="recognition in project.recognitions" :key="recognition.event">
-              {{ recognition.title }} · {{ recognition.event }}
-              <span v-if="recognition.recipient === 'equipo'"> · Reconocimiento del equipo</span>
+              {{ t(recognition.title) }} · {{ recognition.event }}
+              <span v-if="recognition.recipient === 'equipo'"> · {{ t('projects.teamRecognition') }}</span>
             </p>
           </section>
 
           <section v-if="evidence.length">
-            <h3>Evidencias</h3>
+            <h3>{{ t('projects.evidenceHeading') }}</h3>
             <ul class="project-evidence-list" role="list">
               <li v-for="(image, index) in evidence" :key="image.src">
                 <button type="button" class="project-evidence-link" @click="openEvidence($event, index)">
-                  {{ image.title }} <span aria-hidden="true">↗</span>
+                  {{ t(image.title) }} <span aria-hidden="true">↗</span>
                 </button>
               </li>
             </ul>
@@ -167,7 +170,7 @@ const onTouchEnd = (event) => {
             rel="noopener noreferrer"
             class="premium-button-primary"
           >
-            Visitar sitio web
+            {{ t('projects.visitWebsite') }}
           </a>
         </div>
 
@@ -185,7 +188,7 @@ const onTouchEnd = (event) => {
                     v-if="!unavailableImages.has(activeImage.src)"
                     :key="activeImage.src"
                     :src="`${baseUrl}${activeImage.src}`"
-                    :alt="activeImage.alt"
+                    :alt="t(activeImage.alt)"
                     :width="activeImage.width"
                     :height="activeImage.height"
                     decoding="async"
@@ -193,17 +196,17 @@ const onTouchEnd = (event) => {
                   />
                 </Transition>
                 <p v-if="unavailableImages.has(activeImage.src)" class="gallery-unavailable" role="status">
-                  No se pudo cargar esta captura.
+                  {{ t('projects.screenshotUnavailable') }}
                 </p>
               </div>
             </div>
-            <figcaption>{{ activeImage.description }}</figcaption>
+            <figcaption>{{ t(activeImage.description) }}</figcaption>
           </figure>
           <footer class="project-viewer-controls">
-            <button ref="backButton" type="button" class="text-link" @click="returnToDetails">Volver al detalle</button>
+            <button ref="backButton" type="button" class="text-link" @click="returnToDetails">{{ t('projects.backToDetails') }}</button>
             <div v-if="evidence.length > 1" class="project-viewer-navigation">
-              <button type="button" class="gallery-control" aria-label="Evidencia anterior" @click="step(-1)">←</button>
-              <button type="button" class="gallery-control" aria-label="Evidencia siguiente" @click="step(1)">→</button>
+              <button type="button" class="gallery-control" :aria-label="t('projects.previousEvidence')" @click="step(-1)">←</button>
+              <button type="button" class="gallery-control" :aria-label="t('projects.nextEvidence')" @click="step(1)">→</button>
             </div>
           </footer>
         </template>

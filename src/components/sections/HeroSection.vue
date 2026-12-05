@@ -1,8 +1,11 @@
 <script setup>
+import { useI18n } from '../../i18n'
 import { RouterLink } from 'vue-router'
 import CvDownloadMenu from '../ui/CvDownloadMenu.vue'
 import MotionReveal from '../ui/MotionReveal.vue'
 import TypingTerminal from '../ui/TypingTerminal.vue'
+
+const { t } = useI18n()
 
 const portraitBase = `${import.meta.env.BASE_URL}images/optimized/profile/profile-main-hero`
 </script>
@@ -11,22 +14,21 @@ const portraitBase = `${import.meta.env.BASE_URL}images/optimized/profile/profil
   <section id="inicio" class="hero-shell scroll-mt-20" tabindex="-1" aria-labelledby="hero-heading">
     <div class="hero-grid section-container">
       <div class="hero-copy">
-        <MotionReveal as="p" class="hero-role" :delay-ms="90" :x="-24" :y="0">Backend &amp; Full Stack Developer</MotionReveal>
+        <MotionReveal as="p" class="hero-role" :delay-ms="90" :x="-24" :y="0">{{ t('hero.role') }}</MotionReveal>
         <MotionReveal as="h1" id="hero-heading" class="hero-title" :start-opacity="1" :y="24">
           Andy Orozco Castro
         </MotionReveal>
 
         <div class="hero-description space-y-3">
           <MotionReveal as="p" :delay-ms="180" :y="18">
-            Desarrollo aplicaciones web y APIs REST con enfoque en arquitectura de software, bases de datos y buenas
-            prácticas de desarrollo.
+            {{ t('hero.description') }}
           </MotionReveal>
           <MotionReveal as="p" :delay-ms="180" :y="18">
-            Cuento con experiencia práctica en Flameware Technologies, donde participé en el desarrollo de CR Homes Realty.
+            {{ t('hero.experience') }}
           </MotionReveal>
           <MotionReveal as="p" :delay-ms="270" :y="18" class="flex items-start gap-2.5 font-mono text-sm leading-relaxed text-brand-blue">
             <span class="mt-[0.5em] size-2 shrink-0 rounded-full bg-brand-cyan" aria-hidden="true"></span>
-            <span>Costa Rica · Abierto a oportunidades profesionales</span>
+            <span>{{ t('hero.availability') }}</span>
           </MotionReveal>
         </div>
 
@@ -36,7 +38,7 @@ const portraitBase = `${import.meta.env.BASE_URL}images/optimized/profile/profil
             aria-current-value="false"
             class="premium-button-primary"
           >
-            Contactarme
+            {{ t('hero.contact') }}
           </RouterLink>
           <CvDownloadMenu />
         </MotionReveal>
@@ -46,7 +48,7 @@ const portraitBase = `${import.meta.env.BASE_URL}images/optimized/profile/profil
             aria-current-value="false"
             class="text-link"
           >
-            Ver proyectos
+            {{ t('hero.projects') }}
           </RouterLink>
           <a
             href="https://www.linkedin.com/in/andy-orozco"
@@ -75,7 +77,7 @@ const portraitBase = `${import.meta.env.BASE_URL}images/optimized/profile/profil
             sizes="(min-width: 440px) 25rem, calc(100vw - 2.5rem)"
             width="480"
             height="640"
-            alt="Retrato de Andy Orozco Castro"
+            :alt="t('hero.portraitAlt')"
             loading="eager"
             fetchpriority="high"
             decoding="async"
