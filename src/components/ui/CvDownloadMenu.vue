@@ -1,5 +1,8 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { useI18n } from '../../i18n'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+
+const { locale, t } = useI18n()
 
 const filesBase = `${import.meta.env.BASE_URL}files/`
 const downloads = [
@@ -16,6 +19,8 @@ const downloads = [
     downloadName: 'Andy_Orozco_Castro_CV_EN.pdf',
   },
 ]
+
+const orderedDownloads = computed(() => locale.value === 'en' ? [...downloads].reverse() : downloads)
 
 const menu = ref(null)
 const toggle = ref(null)
@@ -59,7 +64,7 @@ onBeforeUnmount(() => {
       aria-controls="cv-download-options"
       @click="isOpen = !isOpen"
     >
-      Descargar CV
+      {{ t('cv.download') }}
       <svg aria-hidden="true" viewBox="0 0 16 16" class="cv-download-chevron" fill="none" stroke="currentColor" stroke-width="1.5">
         <path d="m4 6 4 4 4-4" stroke-linecap="round" stroke-linejoin="round" />
       </svg>
@@ -71,10 +76,10 @@ onBeforeUnmount(() => {
         id="cv-download-options"
         class="cv-download-options"
         role="list"
-        aria-label="Idiomas del CV"
+        :aria-label="t('cv.languages')"
         :inert="!isOpen"
       >
-        <li v-for="item in downloads" :key="item.language">
+        <li v-for="item in orderedDownloads" :key="item.language">
           <a
             :href="filesBase + encodeURIComponent(item.file)"
             :download="item.downloadName"

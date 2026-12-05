@@ -1,6 +1,9 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import SkillCard from './SkillCard.vue'
+import { useI18n } from '../../i18n'
+
+const { t } = useI18n()
 
 const props = defineProps({ categories: { type: Array, required: true } })
 const emit = defineEmits(['category-change'])
@@ -18,6 +21,10 @@ const reduced = ref(motionQuery.matches)
 const supported = typeof Element !== 'undefined' && 'animate' in Element.prototype &&
   'ResizeObserver' in window && 'IntersectionObserver' in window
 const animated = computed(() => supported && !reduced.value)
+const trackLabel = computed(() => {
+  if (!animated.value) return 'skills.marquee.ordered'
+  return paused.value ? 'skills.marquee.resume' : 'skills.marquee.pause'
+})
 const speed = 50
 let loop
 let navigation
@@ -211,7 +218,7 @@ onBeforeUnmount(() => {
       @focusin="focused = true; interactionResumed = false" @focusout="focused = $event.currentTarget.contains($event.relatedTarget)"
       @click="togglePlayback" @keydown="onPlaybackKeydown"
       role="region"
-      :aria-label="animated ? `Tecnologías. ${paused ? 'En pausa. Reanudar' : 'Pausar'} con clic, Enter o Espacio` : 'Tecnologías en orden de categoría'"
+      :aria-label="t(trackLabel)"
       :aria-keyshortcuts="animated ? 'Enter Space' : undefined"
       @scroll.passive="syncCategory">
       <div ref="track" class="skill-track" :style="{ '--skill-count': skills.length }">

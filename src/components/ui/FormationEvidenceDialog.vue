@@ -1,5 +1,8 @@
 <script setup>
+import { useI18n } from '../../i18n'
 import { onMounted, ref } from 'vue'
+
+const { t } = useI18n()
 
 const props = defineProps({
   title: { type: String, required: true },
@@ -33,8 +36,8 @@ const restoreFocus = () => {
     >
       <div class="formation-dialog-layout">
         <header class="formation-dialog-header">
-          <h2 id="formation-evidence-title" class="text-base font-semibold leading-snug">{{ title }}</h2>
-          <button class="gallery-control" type="button" aria-label="Cerrar evidencia" autofocus @click="dialog.close()">
+          <h2 id="formation-evidence-title" class="text-base font-semibold leading-snug">{{ t(title) }}</h2>
+          <button class="gallery-control" type="button" :aria-label="t('formation.closeEvidence')" autofocus @click="dialog.close()">
             <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8">
               <path stroke-linecap="round" d="M6 6l12 12M18 6 6 18" />
             </svg>
@@ -47,20 +50,20 @@ const restoreFocus = () => {
               <img
                 v-if="!imageFailed"
                 :src="imageUrl"
-                :alt="image.alt"
+                :alt="t(image.alt)"
                 :width="image.width"
                 :height="image.height"
                 decoding="async"
                 @error="imageFailed = true"
               />
-              <p v-else class="gallery-unavailable" role="status">No se pudo cargar la evidencia.</p>
+              <p v-else class="gallery-unavailable" role="status">{{ t('formation.evidenceUnavailable') }}</p>
             </div>
           </div>
         </figure>
 
         <footer v-if="!imageFailed" class="formation-dialog-actions">
           <a :href="imageUrl" target="_blank" rel="noopener noreferrer" class="text-link">
-            Ver a tamaño original <span class="sr-only">(abre en otra pestaña)</span>
+            {{ t('formation.originalSize') }} <span class="sr-only">{{ t('common.opensInNewTab') }}</span>
           </a>
         </footer>
       </div>
