@@ -1,5 +1,5 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 const code = `const developer = {
   role: "Backend & Full Stack",
@@ -21,8 +21,10 @@ let typingTimer
 let restartTimer
 let visibilityObserver
 
-const reduceMotion =
-  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+const reduceMotion = ref(false)
+const pageVisible = ref(!document.hidden)
+const playing = computed(() => isInViewport.value && pageVisible.value && !reduceMotion.value)
+let motionPreference
 
 const clearTimers = () => {
   window.clearTimeout(typingTimer)
@@ -30,7 +32,7 @@ const clearTimers = () => {
 }
 
 const typeCode = () => {
-  if (!isInViewport.value) {
+  if (!playing.value || document.hidden) {
     clearTimers()
     return
   }
@@ -38,7 +40,7 @@ const typeCode = () => {
   if (typedIndex >= code.length) {
     isComplete.value = true
     restartTimer = window.setTimeout(() => {
-      if (!isInViewport.value) {
+      if (!playing.value || document.hidden) {
         return
       }
 
@@ -55,6 +57,16 @@ const typeCode = () => {
   typingTimer = window.setTimeout(typeCode, 36)
 }
 
+const syncPlayback = () => {
+  clearTimers()
+  typeCode()
+}
+
+const syncVisibility = () => {
+  pageVisible.value = !document.hidden
+  syncPlayback()
+}
+
 const setupVisibilityObserver = () => {
   if (typeof IntersectionObserver === 'undefined' || !terminalRef.value) {
     return
@@ -64,16 +76,10 @@ const setupVisibilityObserver = () => {
     ([entry]) => {
       isInViewport.value = entry.isIntersecting
 
-      if (entry.isIntersecting) {
-        clearTimers()
-        typeCode()
-        return
-      }
-
-      clearTimers()
+      syncPlayback()
     },
     {
-      rootMargin: '80px 0px',
+      rootMargin: '0px',
       threshold: 0.1,
     },
   )
@@ -81,21 +87,30 @@ const setupVisibilityObserver = () => {
   visibilityObserver.observe(terminalRef.value)
 }
 
-onMounted(() => {
-  if (reduceMotion) {
+const syncMotionPreference = () => {
+  clearTimers()
+  reduceMotion.value = motionPreference.matches
+  if (reduceMotion.value) {
     typedCode.value = code
+    typedIndex = code.length
     isComplete.value = true
-    return
-  }
-
-  setupVisibilityObserver()
-
-  if (!visibilityObserver) {
+  } else {
     typeCode()
   }
+}
+
+onMounted(() => {
+  document.addEventListener('visibilitychange', syncVisibility)
+  motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
+  motionPreference.addEventListener('change', syncMotionPreference)
+  setupVisibilityObserver()
+  if (visibilityObserver) isInViewport.value = false
+  syncMotionPreference()
 })
 
 onBeforeUnmount(() => {
+  document.removeEventListener('visibilitychange', syncVisibility)
+  motionPreference?.removeEventListener('change', syncMotionPreference)
   clearTimers()
   visibilityObserver?.disconnect()
 })
@@ -114,11 +129,12 @@ onBeforeUnmount(() => {
     </div>
 
     <!-- Keep the complete text in the layout while the visible text is typed. -->
-    <div class="grid grid-cols-1">
+    <div class="terminal-content grid grid-cols-1">
       <pre class="terminal-code invisible col-start-1 row-start-1" aria-hidden="true"><code>{{ code }}</code></pre>
       <pre class="terminal-code col-start-1 row-start-1"><code>{{ typedCode }}</code><span
         v-if="!reduceMotion"
         class="ml-0.5 inline-block h-3.5 w-1 translate-y-0.5 animate-pulse bg-brand-cyan align-middle"
+        :style="{ animationPlayState: playing ? 'running' : 'paused' }"
         :class="isComplete ? 'opacity-70' : 'opacity-100'"
         aria-hidden="true"
       ></span></pre>

@@ -64,9 +64,8 @@ const openDetail = async (event, project, image) => {
         class="project-entry"
         :class="'project-entry--' + project.id"
         :aria-labelledby="`project-title-${project.id}`"
-        :y="14"
-        :scale="1"
-        :delay="index * 0.05"
+        :y="20"
+        :delay-ms="index * 90"
       >
         <div class="project-covers" :class="{ 'project-covers--split': covers.length > 1 }">
           <button

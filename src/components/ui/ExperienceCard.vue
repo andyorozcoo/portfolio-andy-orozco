@@ -33,7 +33,7 @@ const contributions = computed(() => (props.experience.contributions ?? []).map(
 
 <template>
   <article class="experience-entry">
-    <header class="experience-summary">
+    <MotionReveal as="header" class="experience-summary" :x="-24" :y="0">
       <div>
         <h3 class="experience-organization font-semibold tracking-tight text-foreground">
           {{ experience.organization }}
@@ -43,11 +43,11 @@ const contributions = computed(() => (props.experience.contributions ?? []).map(
         </p>
       </div>
       <span class="editorial-meta experience-period text-brand-blue">{{ experience.period }}</span>
-    </header>
+    </MotionReveal>
 
     <template v-if="experience.project">
       <div class="experience-project">
-        <header class="experience-project-header">
+        <MotionReveal as="header" class="experience-project-header" :delay-ms="90">
           <span class="editorial-meta block text-brand-cyan">Proyecto</span>
           <div class="experience-project-heading">
             <h4 class="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">{{ experience.project }}</h4>
@@ -55,7 +55,7 @@ const contributions = computed(() => (props.experience.contributions ?? []).map(
               Contribuciones técnicas
             </span>
           </div>
-        </header>
+        </MotionReveal>
 
         <ul
           v-if="contributions.length"
@@ -67,9 +67,8 @@ const contributions = computed(() => (props.experience.contributions ?? []).map(
             v-for="(contribution, index) in contributions"
             :key="contribution.title"
             as="li"
-            :delay="index * 45"
-            :y="6"
-            :scale="1"
+            :delay-ms="index * 90"
+            :y="18"
           >
             <p>
               <strong class="font-semibold text-foreground">{{ contribution.title }}.</strong>
@@ -82,7 +81,7 @@ const contributions = computed(() => (props.experience.contributions ?? []).map(
         </ul>
       </div>
 
-      <MotionReveal v-if="experience.stack?.length" as="footer" class="experience-stack" :delay="90" :y="6" :scale="1">
+      <MotionReveal v-if="experience.stack?.length" as="footer" class="experience-stack" :delay-ms="100" :y="18">
         <p class="editorial-meta font-semibold text-foreground">Stack</p>
         <dl class="experience-stack-groups">
           <div v-for="group in experience.stack" :key="group.label">
@@ -100,16 +99,19 @@ const contributions = computed(() => (props.experience.contributions ?? []).map(
     </template>
 
     <div v-else class="experience-complement">
-      <p v-if="experience.description" class="experience-complement-description text-base leading-relaxed text-muted">
-        {{ experience.description }}
-      </p>
-      <div
+      <div class="experience-complement-description text-base leading-relaxed text-muted">
+        <MotionReveal v-for="(paragraph, index) in experience.paragraphs" :key="paragraph" as="p" :delay-ms="index * 95" :y="18">
+          {{ paragraph }}
+        </MotionReveal>
+      </div>
+      <MotionReveal
+        :x="28" :y="0" :delay-ms="100"
         v-if="experience.gallery?.length"
         class="experience-gallery"
         :data-scroll-pending="galleryPending ? '' : null"
       >
         <ImageCarousel :items="experience.gallery" @vue:mounted="galleryPending = false" />
-      </div>
+      </MotionReveal>
     </div>
   </article>
 </template>

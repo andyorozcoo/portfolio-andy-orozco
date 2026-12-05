@@ -140,4 +140,13 @@ export const skillCategories = [
       { name: 'Jira', logo: 'jira.svg', context: 'applied', experienceIds: ['flameware'] },
     ],
   },
+  {
+    id: 'methodologies',
+    label: 'Metodologías',
+    // Iconos conceptuales locales, no logotipos de marcas u organizaciones.
+    skills: [
+      { name: 'Scrum', logo: 'scrum.svg', context: 'applied', projectIds: ['cr-homes-realty'], experienceIds: ['flameware'] },
+      { name: 'Kanban', logo: 'kanban.svg', context: 'knowledge' },
+    ],
+  },
 ]

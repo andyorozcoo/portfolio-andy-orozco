@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 const props = defineProps({
   items: {
@@ -8,18 +8,78 @@ const props = defineProps({
   },
 })
 
-const previewItems = computed(() => props.items.slice(0, 3))
 const activeIndex = ref(0)
 const activeImage = computed(() => props.items[activeIndex.value])
+const indexAt = (offset) => (activeIndex.value + offset + props.items.length) % props.items.length
+const stage = ref(null)
+const inView = ref(false)
+const pageVisible = ref(false)
+const reducedMotion = ref(true)
+const hovered = ref(false)
+const focused = ref(false)
+const paused = ref(false)
+const touching = ref(false)
+const direction = ref(1)
 const unavailableImages = ref(new Set())
 const dialog = ref(null)
 const isOpen = ref(false)
 const closeButton = ref(null)
 let trigger
 let touchStart
+let observer
+let motion
+let requestId = 0
 
-const openGallery = (event, index = 0) => {
-  activeIndex.value = index
+const syncMotion = () => { reducedMotion.value = motion.matches }
+const syncVisibility = () => { pageVisible.value = !document.hidden }
+onMounted(() => {
+  motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+  syncMotion()
+  syncVisibility()
+  motion.addEventListener('change', syncMotion)
+  document.addEventListener('visibilitychange', syncVisibility)
+  if (stage.value && 'IntersectionObserver' in window) {
+    observer = new IntersectionObserver(([entry]) => { inView.value = entry.isIntersecting })
+    observer.observe(stage.value)
+  }
+})
+
+const playing = computed(() => props.items.length > 1 && inView.value && pageVisible.value &&
+  !reducedMotion.value && !paused.value && !hovered.value && !focused.value && !touching.value && !isOpen.value)
+
+const step = async (offset) => {
+  const id = ++requestId
+  const next = indexAt(offset)
+  const { src } = props.items[next]
+  if (!unavailableImages.value.has(src)) {
+    const image = new Image()
+    image.src = src
+    try {
+      await image.decode()
+    } catch {
+      if (!image.naturalWidth) unavailableImages.value.add(src)
+    }
+  }
+  if (id !== requestId) return
+  direction.value = offset
+  activeIndex.value = next
+}
+
+watch([playing, activeIndex], ([enabled], _, onCleanup) => {
+  if (!enabled) return
+  let automaticRequest
+  const timer = window.setTimeout(() => {
+    step(1)
+    automaticRequest = requestId
+  }, 4000)
+  onCleanup(() => {
+    window.clearTimeout(timer)
+    if (automaticRequest === requestId) ++requestId
+  })
+})
+
+const openGallery = (event) => {
+  ++requestId
   trigger = event.currentTarget
   dialog.value.showModal()
   isOpen.value = true
@@ -28,6 +88,7 @@ const openGallery = (event, index = 0) => {
 }
 
 const restoreFocus = () => {
+  touching.value = false
   isOpen.value = false
   document.body.classList.remove('menu-open')
   trigger?.focus({ preventScroll: true })
@@ -35,12 +96,12 @@ const restoreFocus = () => {
 }
 
 onBeforeUnmount(() => {
+  ++requestId
+  observer?.disconnect()
+  motion?.removeEventListener('change', syncMotion)
+  document.removeEventListener('visibilitychange', syncVisibility)
   if (isOpen.value) document.body.classList.remove('menu-open')
 })
-
-const step = (direction) => {
-  activeIndex.value = (activeIndex.value + direction + props.items.length) % props.items.length
-}
 
 const onKeydown = (event) => {
   if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
@@ -49,54 +110,71 @@ const onKeydown = (event) => {
 }
 
 const onTouchStart = (event) => {
+  touching.value = true
   touchStart = event.touches[0]
 }
 
 const onTouchEnd = (event) => {
+  touching.value = false
   if (!touchStart) return
   const touch = event.changedTouches[0]
   const x = touch.clientX - touchStart.clientX
   const y = touch.clientY - touchStart.clientY
   touchStart = null
-  if (Math.abs(x) >= 40 && Math.abs(x) > Math.abs(y)) step(x > 0 ? -1 : 1)
+  if (Math.abs(x) >= 40 && Math.abs(x) > Math.abs(y)) {
+    if (event.cancelable) event.preventDefault()
+    step(x > 0 ? -1 : 1)
+  }
 }
 </script>
 
 <template>
-  <div v-if="items.length" class="university-gallery">
-    <ul class="university-gallery-previews" role="list" aria-label="Fotos destacadas de la experiencia universitaria">
-      <li v-for="(item, index) in previewItems" :key="item.src">
-        <button
-          type="button"
-          class="university-gallery-preview"
-          aria-haspopup="dialog"
-          :aria-label="`Abrir foto: ${item.title}`"
-          @click="openGallery($event, index)"
-        >
+  <div v-if="items.length" class="university-gallery"
+    @pointerenter="hovered = $event.pointerType !== 'touch'" @pointerleave="hovered = false"
+    @focusin="focused = true" @focusout="focused = $event.currentTarget.contains($event.relatedTarget)">
+    <div ref="stage" class="university-stage" role="group" aria-roledescription="carrusel" aria-label="Fotografías universitarias"
+      :style="{ '--slide-enter': direction > 0 ? '100%' : '-100%', '--slide-leave': direction > 0 ? '-100%' : '100%' }"
+      @keydown="onKeydown" @touchstart.passive="onTouchStart" @touchend="onTouchEnd" @touchcancel="touchStart = null; touching = false">
+      <button
+        type="button"
+        class="university-slide"
+        aria-haspopup="dialog"
+        :aria-label="`Ampliar: ${activeImage.title}`"
+        @click="openGallery"
+      >
+        <Transition name="university-shift">
           <img
-            v-if="!unavailableImages.has(item.src)"
-            :src="item.src"
-            :alt="item.alt"
-            :width="item.width"
-            :height="item.height"
-            loading="lazy"
+            v-if="!unavailableImages.has(activeImage.src)"
+            :key="activeImage.src"
+            :src="activeImage.src"
+            :alt="activeImage.alt"
+            :width="activeImage.width"
+            :height="activeImage.height"
+            :loading="inView ? 'eager' : 'lazy'"
             decoding="async"
-            @error="unavailableImages.add(item.src)"
+            @error="unavailableImages.add($event.currentTarget.getAttribute('src'))"
           />
-          <span v-else aria-hidden="true">Sin foto</span>
-          <span v-if="!unavailableImages.has(item.src)" class="university-gallery-zoom" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" focusable="false">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" />
-            </svg>
-          </span>
-        </button>
-      </li>
-    </ul>
+          <span v-else>Sin foto</span>
+        </Transition>
+        <span class="university-expand" aria-hidden="true">⛶ Ampliar</span>
+      </button>
+      <template v-if="items.length > 1">
+        <button class="university-arrow previous" type="button" aria-label="Fotografía anterior" @click="step(-1)">‹</button>
+        <button class="university-arrow next" type="button" aria-label="Fotografía siguiente" @click="step(1)">›</button>
+      </template>
+    </div>
 
     <div class="university-gallery-footer">
-      <span class="editorial-meta text-muted">{{ items.length }} fotografías</span>
-      <button type="button" class="premium-button-secondary" aria-haspopup="dialog" @click="openGallery">
-        Ver galería universitaria
+      <p class="university-caption" :aria-live="playing ? 'off' : 'polite'" aria-atomic="true">
+        <span class="editorial-meta text-brand-blue">{{ activeIndex + 1 }} de {{ items.length }}</span>
+        {{ activeImage.title }}
+      </p>
+      <button v-if="items.length > 1 && !reducedMotion" type="button" class="gallery-control"
+        :aria-label="paused ? 'Reanudar pase automático' : 'Pausar pase automático'"
+        :title="paused ? 'Reanudar pase automático' : 'Pausar pase automático'" @click="paused = !paused">
+        <svg aria-hidden="true" viewBox="0 0 24 24" class="size-4" fill="currentColor">
+          <path :d="paused ? 'M7 4l13 8-13 8z' : 'M6 4h4v16H6z M14 4h4v16h-4z'" />
+        </svg>
       </button>
     </div>
 
@@ -122,7 +200,7 @@ const onTouchEnd = (event) => {
           </header>
 
           <figure class="gallery-dialog-figure">
-            <div class="gallery-stage" @touchstart.passive="onTouchStart" @touchend.passive="onTouchEnd" @touchcancel="touchStart = null">
+            <div class="gallery-stage" @touchstart.passive="onTouchStart" @touchend="onTouchEnd" @touchcancel="touchStart = null; touching = false">
               <div class="gallery-frame" :style="{ '--gallery-aspect': activeImage.width / activeImage.height }">
                 <Transition name="media-fade" mode="out-in">
                   <img
