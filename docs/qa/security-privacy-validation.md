@@ -1,0 +1,31 @@
+# Validación de seguridad y privacidad de PP-23 / PP-51
+
+La configuración de Vercel aplica `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` y `X-Frame-Options: DENY` a todas las rutas. Conserva las nueve reescrituras existentes. La comprobación efectiva de las cabeceras en las respuestas de Vercel se realizará durante PP-29. CSP, COOP y Trusted Types quedan pospuestos.
+
+## Evidencias públicas
+
+- **MatchGo.** Se revisaron individualmente a resolución completa las diez capturas WebP publicables y sus dos miniaturas. No se vieron correos, teléfonos, documentos de identidad, credenciales, tokens ni rostros identificables. El inicio de sesión muestra campos vacíos. Las capturas de reservas, retos e invitaciones muestran nombres de equipos y recintos, horarios y precios. El chat muestra un mensaje breve sin nombre personal. Algunas vistas registran datos etiquetados como demo o pruebas. Sigue pendiente confirmar con el equipo que los demás registros y el mensaje son de demostración o publicables. Si fueran reales y no estuvieran autorizados, sustituir esas capturas por ejemplos antes del despliegue.
+- **CR Homes Realty.** El candidato local conserva temporalmente cuatro capturas y una miniatura en `public/`, incluidas vistas administrativas. La publicación de esos cinco archivos queda bloqueada hasta confirmar la autorización de Flameware para las versiones concretas y los derechos sobre las fotografías. Si no se obtiene, excluir archivos y referencias antes de desplegar. Quitar únicamente el acceso visual dejaría los archivos disponibles por URL.
+- **CV y formación.** Se mantienen las evidencias de PP-21 y PP-51. Los CV contienen enlaces de contacto y un adjunto de procedencia C2PA. La revisión estructural anterior no detectó acciones JavaScript ni Launch, y no certificó el texto completo ni el adjunto. La copia pública del Diplomado conserva la cédula tapada y las firmas y referencias académicas aprobadas.
+
+## Historial y alcance
+
+PP-21 retiró `beto-login.png`, `beto-preview.jpg` y `beto-preview.png` del árbol publicado por contener datos personales. Los archivos siguen en commits alcanzables desde la rama actual. El CV anterior también permanece en el historial. Si se va a exponer ese historial, resolver primero el alcance de la exposición y el tratamiento de esas versiones. Esto es independiente del despliegue estático del árbol actual. El historial no se modificó.
+
+La búsqueda local anterior de patrones frecuentes de secretos en texto versionado y 114 commits alcanzables no arrojó coincidencias. No cubre secretos en binarios ni referencias remotas ausentes.
+
+## Auditoría de dependencias
+
+Resultados verificados manualmente por el propietario:
+
+| Comprobación | Resultado |
+| --- | --- |
+| Auditoría inicial | 6 vulnerabilidades de gravedad alta |
+| Corrección | `npm audit fix`, sin `--force` |
+| Auditoría posterior | 0 vulnerabilidades en 55 paquetes auditados |
+| Cambios de paquetes | 3 añadidos y 24 modificados |
+| Versión de Vite | 8.4.1 |
+
+## Comprobaciones
+
+Se verificó localmente el JSON de Vercel, el alcance y valores de las cabeceras y la igualdad de las nueve reescrituras con la versión de Git. Tras la corrección de dependencias, el propietario confirmó que `npm run build` terminó correctamente con 56 módulos transformados en 586 ms y que `git diff --check` fue satisfactorio. El recorrido funcional validado en PP-65 sigue siendo la referencia para la comprobación en Vercel.
