@@ -125,7 +125,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="terminalRef" class="terminal-panel">
+  <div ref="terminalRef" class="terminal-panel" :class="{ 'terminal-playing': playing }">
     <div class="terminal-toolbar">
       <div class="flex gap-1.5" aria-hidden="true">
         <span class="size-2 rounded-full bg-[#a9bcd1]/40"></span>
