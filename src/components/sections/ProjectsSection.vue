@@ -1,6 +1,6 @@
 <script setup>
 import { useI18n } from '../../i18n'
-import { ref, shallowRef } from 'vue'
+import { onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import { projects } from '../../data/projects'
 import MotionReveal from '../ui/MotionReveal.vue'
 
@@ -30,6 +30,35 @@ const detailsDialog = shallowRef(null)
 const activeDetail = shallowRef(null)
 const loadingId = ref(null)
 const errorId = ref(null)
+let spotlightMedia
+let spotlightFrame = null
+let pointerX = 0
+let pointerY = 0
+
+function moveSpotlight(event) {
+  if (!spotlightMedia?.matches || event.pointerType === 'touch') return
+  pointerX = event.clientX
+  pointerY = event.clientY
+  if (spotlightFrame !== null) return
+  const card = event.currentTarget
+  spotlightFrame = requestAnimationFrame(() => {
+    spotlightFrame = null
+    const bounds = card.getBoundingClientRect()
+    const light = card.querySelector('.project-spotlight')
+    light.style.setProperty('--spot-x', `${Math.round(pointerX - bounds.left)}px`)
+    light.style.setProperty('--spot-y', `${Math.round(pointerY - bounds.top)}px`)
+  })
+}
+
+function cancelSpotlight() {
+  if (spotlightFrame !== null) cancelAnimationFrame(spotlightFrame)
+  spotlightFrame = null
+}
+
+onMounted(() => {
+  spotlightMedia = window.matchMedia('(min-width: 768px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none)')
+})
+onBeforeUnmount(cancelSpotlight)
 
 const openDetail = async (event, project, image) => {
   if (loadingId.value || activeDetail.value) return
@@ -69,7 +98,11 @@ const openDetail = async (event, project, image) => {
         :aria-labelledby="`project-title-${project.id}`"
         :y="20"
         :delay-ms="index * 90"
+        @pointerenter="moveSpotlight"
+        @pointermove="moveSpotlight"
+        @pointerleave="cancelSpotlight"
       >
+        <div class="project-spotlight" aria-hidden="true"></div>
         <div class="project-covers" :class="{ 'project-covers--split': covers.length > 1 }">
           <button
             v-for="image in covers"
