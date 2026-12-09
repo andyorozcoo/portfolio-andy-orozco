@@ -1,0 +1,348 @@
+<script setup>
+import { computed, defineAsyncComponent, shallowRef, watch } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
+import MotionReveal from '../components/ui/MotionReveal.vue'
+import ProjectArchitectureDiagram from '../components/ui/ProjectArchitectureDiagram.vue'
+import ProjectBrowserFrame from '../components/ui/ProjectBrowserFrame.vue'
+import { useProjectSpotlight } from '../composables/useProjectSpotlight'
+import { projects } from '../data/projects'
+import { useI18n } from '../i18n'
+
+const props = defineProps({
+  slug: { type: String, required: true },
+})
+
+const { locale, t } = useI18n()
+const route = useRoute()
+const { moveSpotlight, cancelSpotlight } = useProjectSpotlight()
+const EvidenceViewer = defineAsyncComponent(() => import('../components/ui/ProjectEvidenceViewer.vue'))
+const VideoDemo = defineAsyncComponent(() => import('../components/ui/ProjectVideoDemo.vue'))
+const baseUrl = import.meta.env.BASE_URL
+const projectIndex = computed(() => projects.findIndex(({ id }) => id === props.slug))
+const project = computed(() => projects[projectIndex.value])
+const previousProject = computed(() => projects[projectIndex.value - 1])
+const nextProject = computed(() => project.value ? projects[projectIndex.value + 1] : undefined)
+const projectList = { name: 'home', hash: '#proyecto' }
+
+const sections = {
+  context: { id: 'contexto', label: 'projects.caseStudy.context' },
+  contributions: { id: 'aportes', label: 'projects.contributions' },
+  architecture: { id: 'arquitectura', label: 'projects.architecture' },
+  evidence: { id: 'evidencias', label: 'projects.evidenceHeading' },
+  results: { id: 'resultados', label: 'projects.caseStudy.results' },
+}
+
+const browserCover = computed(() => project.value?.evidencePublication === 'pending' ? null : project.value?.browserCover)
+const coverImages = computed(() => project.value?.evidencePublication !== 'pending' &&
+  project.value?.cover.type === 'images' ? project.value.cover.images : [])
+const canShowProductGallery = computed(() => project.value?.showProductGallery !== false &&
+  project.value?.evidencePublication !== 'pending')
+const gallery = computed(() => canShowProductGallery.value
+  ? project.value?.gallery.filter(({ images }) => images.length) ?? []
+  : [])
+const demos = computed(() => canShowProductGallery.value
+  ? project.value?.demos?.filter(demo => demo.source?.src) ?? []
+  : [])
+const galleryImages = computed(() => gallery.value.flatMap(({ images }) => images))
+const viewerImages = computed(() => {
+  const images = galleryImages.value
+  const covers = browserCover.value ? [browserCover.value.image] : coverImages.value
+  return [...covers.filter(image => !images.includes(image)), ...images]
+})
+const highlights = computed(() => project.value?.stackGroups
+  .filter(({ id }) => ['backend', 'frontend', 'data', 'mobile'].includes(id))
+  .map(({ technologies }) => technologies[0]) ?? [])
+const specialties = computed(() => ['realtime', 'mobile', 'frontend', 'backend', 'data']
+  .map(id => project.value?.stackGroups.find(group => group.id === id))
+  .filter(Boolean)
+  .slice(0, 2))
+const hasEvidence = computed(() => galleryImages.value.length > 0 || demos.value.length > 0)
+const hasResults = computed(() => {
+  const current = project.value
+  return !!(current?.results?.length || current?.learnings?.length || current?.recognitions?.length)
+})
+const activeEvidence = shallowRef(null)
+
+watch(() => route.fullPath, () => { activeEvidence.value = null })
+
+function openEvidence(event, image) {
+  const images = viewerImages.value
+  const initialIndex = images.indexOf(image)
+  if (initialIndex < 0) return
+  activeEvidence.value = { images, initialIndex, trigger: event.currentTarget }
+}
+
+function formatDate(date) {
+  return new Intl.DateTimeFormat(locale.value, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(date))
+}
+</script>
+
+<template>
+  <div class="case-study section-shell">
+    <div class="section-container">
+      <RouterLink :to="projectList" class="text-link case-back">
+        <span aria-hidden="true">←</span>{{ t('projects.caseStudy.back') }}
+      </RouterLink>
+
+      <article v-if="project" aria-labelledby="case-study-heading">
+        <header class="case-hero">
+          <div class="case-hero-copy">
+            <div class="case-kicker">
+              <p class="section-eyebrow">{{ t('projects.category.' + project.context.type) }}</p>
+              <p class="editorial-meta text-muted">{{ specialties.map(({ title }) => t(title)).join(' · ') }}</p>
+            </div>
+            <h1 id="case-study-heading" tabindex="-1">{{ project.title }}</h1>
+            <p class="case-summary">{{ t(project.summary) }}</p>
+
+            <dl class="case-meta">
+              <div>
+                <dt>{{ t('projects.individualRole') }}</dt>
+                <dd>{{ t(project.role) }}</dd>
+              </div>
+              <div v-if="project.period">
+                <dt>{{ t('projects.caseStudy.period') }}</dt>
+                <dd>{{ project.period.label ? t(project.period.label) : project.period.year }}</dd>
+              </div>
+              <div>
+                <dt>{{ t('projects.caseStudy.status') }}</dt>
+                <dd>{{ t(project.availability) }}</dd>
+              </div>
+            </dl>
+
+            <ul class="case-highlights" :aria-label="t('projects.mainTechnologies')" role="list">
+              <li v-for="technology in highlights" :key="technology">{{ technology }}</li>
+            </ul>
+
+            <a
+              v-if="project.links?.website"
+              class="premium-button-primary case-website"
+              :href="project.links.website"
+              target="_blank"
+              rel="noopener noreferrer"
+              :aria-label="t('projects.visitWebsite') + ' ' + t('common.opensInNewTab')"
+            >
+              {{ t('projects.visitWebsite') }} <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+
+          <MotionReveal v-if="browserCover" :key="browserCover.image.src" class="case-browser" :y="16" :start-opacity="0.88">
+            <ProjectBrowserFrame :domain="browserCover.domain">
+              <button
+                type="button"
+                class="case-image-trigger case-browser-image"
+                aria-haspopup="dialog"
+                :aria-label="t('projects.expandEvidence', { image: t(browserCover.image.title), project: project.title })"
+                @click="openEvidence($event, browserCover.image)"
+              >
+                <img
+                  :src="baseUrl + browserCover.image.src"
+                  :alt="t(browserCover.image.alt)"
+                  :width="browserCover.image.width"
+                  :height="browserCover.image.height"
+                  decoding="async"
+                />
+                <span class="case-expand" aria-hidden="true">↗</span>
+              </button>
+            </ProjectBrowserFrame>
+          </MotionReveal>
+
+          <div v-else class="case-cover" :class="{ 'case-cover-architecture': !coverImages.length }">
+            <div class="case-cover-surface" :class="{ 'case-cover-pair': coverImages.length > 1 }">
+              <template v-if="coverImages.length">
+                <figure v-for="image in coverImages" :key="image.src">
+                  <button
+                    type="button"
+                    class="case-image-trigger"
+                    aria-haspopup="dialog"
+                    :aria-label="t('projects.expandEvidence', { image: t(image.title), project: project.title })"
+                    @click="openEvidence($event, image)"
+                  >
+                    <img
+                      :src="baseUrl + (image.thumbnail ?? image).src"
+                      :alt="t(image.alt)"
+                      :width="(image.thumbnail ?? image).width"
+                      :height="(image.thumbnail ?? image).height"
+                      decoding="async"
+                    />
+                  </button>
+                  <figcaption>{{ t(image.coverLabel) }}</figcaption>
+                </figure>
+              </template>
+              <div v-else class="case-cover-diagram" aria-hidden="true">
+                <p class="editorial-meta text-brand-blue">{{ t('projects.architecture') }}</p>
+                <ProjectArchitectureDiagram :diagram="project.diagram" compact />
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <section :id="sections.context.id" class="case-section" aria-labelledby="case-context-heading" data-case-section tabindex="-1">
+          <header class="case-section-heading">
+            <h2 id="case-context-heading">{{ t(sections.context.label) }}</h2>
+          </header>
+          <p class="case-context-intro">{{ t(project.context.description) }}</p>
+          <div class="case-context-contrast">
+            <div>
+              <h3>{{ t('projects.problem') }}</h3>
+              <p>{{ t(project.problem) }}</p>
+            </div>
+            <div>
+              <h3>{{ t('projects.solution') }}</h3>
+              <p>{{ t(project.solution) }}</p>
+            </div>
+          </div>
+        </section>
+
+        <section :id="sections.contributions.id" class="case-section" aria-labelledby="case-contributions-heading" data-case-section tabindex="-1">
+          <header class="case-section-heading">
+            <h2 id="case-contributions-heading">{{ t(sections.contributions.label) }}</h2>
+          </header>
+          <ul class="case-responsibilities" role="list">
+            <MotionReveal
+              v-for="(responsibility, index) in project.responsibilities"
+              :key="responsibility.title"
+              as="li"
+              :delay-ms="Math.min(index, 4) * 90"
+              :y="18"
+              :start-opacity="0.6"
+            >
+              <div class="case-responsibility-heading">
+                <h3>{{ t(responsibility.title) }}</h3>
+                <ul v-if="responsibility.tags?.length" class="case-technical-tags" role="list">
+                  <li v-for="tag in responsibility.tags" :key="tag">{{ t(tag) }}</li>
+                </ul>
+              </div>
+              <div class="case-responsibility-copy">
+                <p v-for="item in responsibility.items" :key="item">{{ t(item) }}</p>
+              </div>
+            </MotionReveal>
+          </ul>
+        </section>
+
+        <section :id="sections.architecture.id" class="case-section" aria-labelledby="case-architecture-heading" data-case-section tabindex="-1">
+          <header class="case-section-heading">
+            <h2 id="case-architecture-heading">{{ t(sections.architecture.label) }}</h2>
+          </header>
+          <p class="case-lead">{{ t(project.architecture) }}</p>
+          <div class="case-architecture-panel">
+            <ProjectArchitectureDiagram :diagram="project.diagram" />
+          </div>
+          <dl class="case-stack">
+            <div v-for="group in project.stackGroups" :key="group.id">
+              <dt>{{ t(group.title) }}</dt>
+              <dd>{{ group.technologies.join(' · ') }}</dd>
+            </div>
+          </dl>
+          <div v-if="project.features?.length" class="case-team">
+            <h3>{{ t('projects.teamFeatures') }}</h3>
+            <p v-for="feature in project.features" :key="feature">{{ t(feature) }}</p>
+          </div>
+        </section>
+
+        <section v-if="hasEvidence" :id="sections.evidence.id" class="case-section" aria-labelledby="case-evidence-heading" data-case-section tabindex="-1">
+          <header class="case-section-heading">
+            <h2 id="case-evidence-heading">{{ t(sections.evidence.label) }}</h2>
+          </header>
+          <div v-for="module in gallery" :key="module.id" class="case-gallery-module">
+            <h3>{{ t(module.title) }}</h3>
+            <div
+              class="case-gallery"
+              :class="{
+                'case-gallery-portrait': module.images.every(image => image.height > image.width),
+                'case-gallery-single': module.images.length === 1,
+              }"
+            >
+              <figure v-for="image in module.images" :key="image.src" :style="{ '--image-ratio': image.width / image.height }">
+                <button
+                  type="button"
+                  class="case-gallery-image case-image-trigger"
+                  aria-haspopup="dialog"
+                  :aria-label="t('projects.expandEvidence', { image: t(image.title), project: project.title })"
+                  @click="openEvidence($event, image)"
+                >
+                  <img
+                    :src="baseUrl + (image.thumbnail ?? image).src"
+                    :alt="t(image.alt)"
+                    :width="(image.thumbnail ?? image).width"
+                    :height="(image.thumbnail ?? image).height"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span class="case-expand" aria-hidden="true">↗</span>
+                </button>
+                <figcaption>
+                  <strong>{{ t(image.title) }}</strong>
+                  <p>{{ t(image.description) }}</p>
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+          <div v-if="demos.length" class="case-gallery-module">
+            <h3>{{ t('projects.caseStudy.demos') }}</h3>
+            <div class="case-videos">
+              <VideoDemo v-for="demo in demos" :key="project.id + '-' + demo.id" :demo="demo" />
+            </div>
+          </div>
+        </section>
+
+        <section v-if="hasResults" :id="sections.results.id" class="case-section" aria-labelledby="case-results-heading" data-case-section tabindex="-1">
+          <header class="case-section-heading">
+            <h2 id="case-results-heading">{{ t(sections.results.label) }}</h2>
+          </header>
+          <div v-if="project.recognitions?.length" class="case-recognitions">
+            <MotionReveal v-for="recognition in project.recognitions" :key="recognition.event" class="case-recognition" :y="14" :start-opacity="0.65">
+              <p class="editorial-meta">{{ t(recognition.recipient === 'equipo' ? 'projects.teamRecognition' : 'projects.recognition') }}</p>
+              <h3>{{ t(recognition.title) }}</h3>
+              <p class="case-recognition-event">{{ recognition.event }} <span aria-hidden="true">·</span> <time :datetime="recognition.date">{{ formatDate(recognition.date) }}</time></p>
+            </MotionReveal>
+          </div>
+          <ul v-if="project.results?.length" class="case-confirmed">
+            <li v-for="result in project.results" :key="result">{{ t(result) }}</li>
+          </ul>
+          <div v-if="project.learnings?.length">
+            <h3>{{ t('projects.caseStudy.learnings') }}</h3>
+            <ul class="case-confirmed">
+              <li v-for="learning in project.learnings" :key="learning">{{ t(learning) }}</li>
+            </ul>
+          </div>
+        </section>
+
+        <nav class="case-next" :aria-label="t('projects.caseStudy.adjacent')">
+          <RouterLink
+            v-if="previousProject"
+            :to="{ name: 'project-case-study', params: { slug: previousProject.id } }"
+            class="case-next-link"
+            @pointerenter="moveSpotlight"
+            @pointermove="moveSpotlight"
+            @pointerleave="cancelSpotlight"
+          >
+            <span class="project-spotlight" aria-hidden="true"></span>
+            <span class="editorial-meta text-muted">{{ t('projects.caseStudy.previousLabel') }}</span>
+            <strong><span aria-hidden="true">←</span> {{ previousProject.title }}</strong>
+          </RouterLink>
+          <RouterLink
+            v-if="nextProject"
+            :to="{ name: 'project-case-study', params: { slug: nextProject.id } }"
+            class="case-next-link"
+            @pointerenter="moveSpotlight"
+            @pointermove="moveSpotlight"
+            @pointerleave="cancelSpotlight"
+          >
+            <span class="project-spotlight" aria-hidden="true"></span>
+            <span class="editorial-meta text-muted">{{ t('projects.caseStudy.nextLabel') }}</span>
+            <strong>{{ nextProject.title }} <span aria-hidden="true">→</span></strong>
+          </RouterLink>
+        </nav>
+      </article>
+
+      <header v-else class="case-missing case-hero-copy">
+        <h1 id="case-study-heading" tabindex="-1">{{ t('projects.caseStudy.notFound') }}</h1>
+        <p class="case-summary">{{ t('projects.caseStudy.notFoundDescription') }}</p>
+      </header>
+
+      <EvidenceViewer v-if="activeEvidence" v-bind="activeEvidence" @close="activeEvidence = null" />
+    </div>
+  </div>
+</template>
+
+<style scoped src="./project-case-study.css"></style>

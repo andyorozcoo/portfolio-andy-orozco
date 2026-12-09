@@ -1,0 +1,330 @@
+.case-study {
+  --case-glow: color-mix(in srgb, var(--color-brand-violet) 9%, transparent);
+  padding-block-start: calc(var(--nav-anchor-offset, 5rem) + clamp(1rem, 3vw, 2.75rem));
+}
+
+.case-study > .section-container { max-inline-size: 82rem; }
+.case-back { gap: 0.6rem; }
+
+.case-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  gap: clamp(1.5rem, 4.5vw, 4.5rem);
+  margin-block: clamp(0.85rem, 2.5vw, 2rem) clamp(3rem, 7vw, 6.5rem);
+}
+
+.case-hero::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(ellipse 50% 45% at 50% 55%, var(--case-glow), transparent);
+  content: "";
+  pointer-events: none;
+}
+
+.case-hero-copy { min-inline-size: 0; }
+.case-kicker { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 0.85rem; }
+.case-kicker .section-eyebrow::before { content: none; }
+
+.case-hero-copy h1 {
+  margin-block: 0.65rem 0.9rem;
+  color: var(--color-foreground);
+  font-size: clamp(2.7rem, 5.6vw, 5.5rem);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.065em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.case-hero-copy h1:focus-visible { outline: 2px solid var(--color-brand-blue); outline-offset: 0.25rem; }
+.case-lead { max-inline-size: 58ch; color: var(--color-muted); font-size: clamp(1rem, 1.5vw, 1.15rem); }
+.case-summary { max-inline-size: 46ch; color: var(--color-muted); font-size: clamp(1.05rem, 2vw, 1.4rem); line-height: 1.5; text-wrap: pretty; }
+.case-missing { margin-block: 1.25rem 3rem; }
+
+.case-meta,
+.case-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.35rem;
+}
+
+.case-meta {
+  margin-block-start: 1.3rem;
+  padding-block: 0.8rem 0.2rem;
+  border-block-start: 1px solid color-mix(in srgb, var(--color-line) 65%, transparent);
+}
+
+.case-meta dt,
+.case-stack dt { color: var(--color-muted); font: 0.78rem / 1.4 var(--font-mono); }
+.case-meta dd,
+.case-stack dd { margin-block-start: 0.3rem; }
+.case-meta dd { font-size: 0.9rem; font-weight: 600; }
+
+.case-highlights {
+  gap: 0.35rem 0.6rem;
+  margin-block-start: 0.85rem;
+  color: var(--color-brand-blue);
+  font: 0.83rem / 1.5 var(--font-mono);
+}
+
+.case-highlights li {
+  padding: 0.2rem 0.55rem;
+  border-radius: 0.35rem;
+  background: color-mix(in srgb, var(--color-brand-blue) 7%, transparent);
+}
+
+.case-website { margin-block-start: 1.25rem; gap: 0.5rem; }
+
+.case-cover,
+.case-browser { min-inline-size: 0; }
+
+.case-cover-surface {
+  display: grid;
+  align-items: center;
+  gap: clamp(0.7rem, 2vw, 1.4rem);
+}
+
+.case-cover-pair { grid-template-columns: minmax(0, 1fr) minmax(0, 0.32fr); }
+.case-cover-surface figure { display: grid; gap: 0.4rem; min-inline-size: 0; }
+.case-cover-surface figcaption { color: var(--color-muted); font: 0.75rem / 1.45 var(--font-mono); text-align: center; }
+.case-cover-diagram { min-inline-size: 0; }
+.case-cover-architecture .case-cover-surface {
+  padding: clamp(0.8rem, 2vw, 1.3rem) 0;
+}
+.case-browser {
+  box-shadow: 0 1.15rem 4rem color-mix(in srgb, var(--color-brand-violet) 11%, transparent);
+  border-radius: var(--radius-panel);
+}
+
+.case-browser-image img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.case-image-trigger {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-inline-size: 0;
+  inline-size: 100%;
+  cursor: zoom-in;
+}
+
+.case-image-trigger:focus-visible { outline-offset: -3px; }
+.case-cover img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-panel);
+  object-fit: contain;
+}
+
+[data-case-section] { scroll-margin-top: calc(var(--nav-anchor-offset, 5rem) + 0.85rem); }
+.case-section {
+  margin-block: clamp(3.2rem, 7.2vw, 6.25rem);
+}
+
+.case-section-heading { margin-block-end: clamp(1.05rem, 2.7vw, 2rem); }
+.case-study .case-section h2 {
+  font-size: clamp(1.9rem, 4vw, 3.4rem);
+  font-weight: 650;
+  letter-spacing: -0.045em;
+  text-wrap: pretty;
+}
+.case-section h3 { color: var(--color-foreground); font-size: clamp(1.07rem, 1.7vw, 1.28rem); font-weight: 650; line-height: 1.35; }
+.case-section h3 + p { margin-block-start: 0.4rem; }
+
+.case-context-contrast p,
+.case-responsibility-copy p,
+.case-team p,
+.case-confirmed { color: var(--color-muted); }
+
+.case-context-intro {
+  max-inline-size: 66ch;
+  color: var(--color-foreground);
+  font-size: clamp(1.1rem, 1.9vw, 1.38rem);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.case-context-contrast,
+.case-responsibilities > li {
+  display: grid;
+  align-items: start;
+  gap: 0.65rem clamp(2rem, 5vw, 5rem);
+}
+
+.case-context-contrast {
+  gap: 1.1rem clamp(2rem, 5vw, 5rem);
+  margin-block-start: clamp(1.15rem, 3.4vw, 2.2rem);
+}
+
+.case-context-contrast h3 {
+  color: var(--color-brand-blue);
+  font: 600 0.875rem / 1.5 var(--font-mono);
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+}
+
+.case-context-contrast > :last-child h3 { color: var(--color-brand-violet); }
+.case-context-contrast p { max-inline-size: 58ch; text-wrap: pretty; }
+
+.case-responsibilities > li {
+  padding-block: clamp(0.95rem, 2.3vw, 1.55rem);
+  border-block-start: 1px solid color-mix(in srgb, var(--color-line) 56%, transparent);
+}
+
+.case-responsibilities h3 { font-size: clamp(1.25rem, 2vw, 1.58rem); text-wrap: pretty; }
+.case-responsibility-copy p { max-inline-size: 68ch; text-wrap: pretty; }
+.case-responsibility-copy p + p { margin-block-start: 0.4rem; }
+
+.case-technical-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.9rem;
+  margin-block-start: 0.65rem;
+  color: var(--color-brand-blue);
+  font: 0.78rem / 1.5 var(--font-mono);
+}
+
+.case-technical-tags li::before {
+  content: "";
+  display: inline-block;
+  inline-size: 0.2rem;
+  block-size: 0.2rem;
+  margin-inline-end: 0.35rem;
+  border-radius: 50%;
+  background: var(--color-brand-violet);
+  vertical-align: 0.15em;
+}
+
+.case-architecture-panel {
+  margin-block-start: 1.4rem;
+  background: radial-gradient(ellipse 50% 50% at center, var(--case-glow), transparent);
+}
+
+.case-stack {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.9rem 1.5rem;
+  padding-block: 1.25rem;
+  margin-block-start: 1.4rem;
+  border-block-start: 1px solid color-mix(in srgb, var(--color-line) 58%, transparent);
+}
+
+.case-team,
+.case-gallery-module { margin-block-start: 1.5rem; }
+
+.case-gallery,
+.case-videos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  align-items: start;
+  gap: clamp(1rem, 2.5vw, 1.75rem);
+  margin-block-start: 0.7rem;
+}
+
+.case-gallery-portrait {
+  --portrait-height: clamp(14rem, 26vw, 23rem);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
+}
+
+.case-gallery figure { display: grid; gap: 0.6rem; }
+.case-gallery figcaption p { margin-block-start: 0.25rem; color: var(--color-muted); font-size: 0.875rem; }
+
+.case-gallery-image {
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+}
+
+.case-gallery-image img { display: block; inline-size: 100%; block-size: auto; }
+.case-gallery-image:is(:hover, :focus-visible) { border-color: var(--color-brand-cyan); }
+
+.case-gallery-portrait .case-gallery-image {
+  inline-size: min(100%, calc(var(--image-ratio) * var(--portrait-height)));
+}
+
+.case-gallery-single { grid-template-columns: minmax(0, 1fr); }
+.case-gallery-single > :only-child { inline-size: 100%; }
+.case-expand {
+  position: absolute;
+  inset: auto 0.5rem 0.5rem auto;
+  display: grid;
+  place-items: center;
+  inline-size: 1.8rem;
+  aspect-ratio: 1;
+  border-radius: 0.4rem;
+  background: var(--color-space);
+  color: var(--color-brand-blue);
+}
+
+.case-recognitions {
+  display: grid;
+  gap: 1rem;
+}
+
+.case-recognition {
+  padding: clamp(1rem, 3.5vw, 2.25rem);
+  border-inline-start: 2px solid var(--color-brand-violet);
+  border-radius: 0 var(--radius-panel) var(--radius-panel) 0;
+  background: linear-gradient(105deg, color-mix(in srgb, var(--color-brand-amber) 8%, transparent), var(--case-glow) 64%, transparent);
+}
+
+.case-recognition .editorial-meta { color: var(--color-brand-amber); }
+.case-recognitions h3 { margin-block: 0.35rem 0.15rem; font-size: clamp(1.5rem, 4vw, 2.75rem); letter-spacing: -0.04em; }
+.case-recognition-event { color: var(--color-muted); }
+.case-confirmed { margin-block: 0.6rem 1.15rem; padding-inline-start: 1.25rem; list-style: disc; }
+
+.case-next {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 0.9rem 1.25rem;
+  margin-block-start: clamp(2rem, 5vw, 4rem);
+  padding-block-start: 1.5rem;
+  border-block-start: 1px solid color-mix(in srgb, var(--color-line) 55%, transparent);
+}
+
+.case-next a {
+  display: grid;
+  gap: 0.35rem;
+  min-inline-size: 0;
+  padding: clamp(0.8rem, 2.5vw, 1.35rem);
+  border-radius: var(--radius-control);
+  background: linear-gradient(120deg, var(--case-glow), transparent 75%);
+}
+.case-next a strong { font-size: clamp(1.18rem, 2.4vw, 1.65rem); }
+.case-next a strong span,
+.case-next a:is(:hover, :focus-visible) strong { color: var(--color-brand-blue); }
+
+@media (min-width: 42rem) {
+  .case-context-contrast { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .case-responsibilities > li { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); }
+}
+
+@media (min-width: 57rem) {
+  .case-hero { grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.16fr); }
+  .case-hero::before {
+    background: radial-gradient(ellipse 24% 50% at 75% 50%, var(--case-glow), transparent);
+  }
+  .case-gallery-single figure {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+    align-items: center;
+    gap: clamp(1rem, 4vw, 3.5rem);
+  }
+  .case-gallery-single.case-gallery-portrait figure {
+    grid-template-columns: min(45%, calc(var(--image-ratio) * var(--portrait-height))) minmax(0, 24rem);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .case-gallery-image img { transition: transform 220ms var(--ease-interface); }
+  .case-gallery-image:hover img { transform: scale(1.025); }
+  .case-next a strong { transition: color 200ms var(--ease-interface); }
+}
