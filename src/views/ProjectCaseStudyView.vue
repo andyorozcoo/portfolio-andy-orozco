@@ -287,7 +287,7 @@ function formatDate(date) {
 
         <section v-if="hasResults" :id="sections.results.id" class="case-section" aria-labelledby="case-results-heading" data-case-section tabindex="-1">
           <header class="case-section-heading">
-            <h2 id="case-results-heading">{{ t(sections.results.label) }}</h2>
+            <h2 id="case-results-heading">{{ t(project.learnings?.length ? sections.results.label : 'projects.caseStudy.projectResults') }}</h2>
           </header>
           <div v-if="project.recognitions?.length" class="case-recognitions">
             <MotionReveal v-for="recognition in project.recognitions" :key="recognition.event" class="case-recognition" :y="14" :start-opacity="0.65">

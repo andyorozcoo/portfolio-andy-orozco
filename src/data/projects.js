@@ -73,6 +73,7 @@
 const betoYMas = {
   id: 'beto-y-mas',
   title: 'Beto y Más',
+  summary: 'projects.beto-y-mas.summary',
   showProductGallery: false,
   browserCover: {
     domain: 'betoymas.com',
@@ -118,19 +119,29 @@ const betoYMas = {
   ],
   responsibilities: [
     {
-      title: 'projects.responsibility.loyalty',
+      title: 'projects.beto-y-mas.responsibility.loyalty',
       items: ['projects.beto-y-mas.contributions.1'],
-      tags: ['projects.caseStudy.tag.pointsRewards'],
+      tags: ['projects.caseStudy.tag.pointsRewards', 'projects.beto-y-mas.tag.weeklyPoints'],
     },
     {
-      title: 'projects.responsibility.engagement',
+      title: 'projects.beto-y-mas.responsibility.games',
       items: ['projects.beto-y-mas.contributions.2'],
-      tags: ['projects.caseStudy.tag.notifications', 'projects.caseStudy.tag.gamification'],
+      tags: ['Phaser', 'Memory', 'projects.caseStudy.tag.gamification'],
     },
     {
-      title: 'projects.responsibility.quality',
+      title: 'projects.beto-y-mas.responsibility.notifications',
       items: ['projects.beto-y-mas.contributions.3'],
+      tags: ['projects.caseStudy.tag.notifications'],
+    },
+    {
+      title: 'projects.beto-y-mas.responsibility.quality',
+      items: ['projects.beto-y-mas.contributions.4'],
       tags: ['projects.caseStudy.tag.functionalTesting', 'projects.caseStudy.tag.codeReview'],
+    },
+    {
+      title: 'projects.beto-y-mas.responsibility.collaboration',
+      items: ['projects.beto-y-mas.contributions.5'],
+      tags: ['Scrum', 'Git', 'GitHub', 'Pull Requests'],
     },
   ],
   recognitions: [
