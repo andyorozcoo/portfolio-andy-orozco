@@ -56,7 +56,9 @@ const observeSections = () => {
   if (!resizeObserver) return
 
   sections.forEach((section) => resizeObserver.unobserve(section))
-  sections = sectionIds.map((id) => document.getElementById(id)).filter(Boolean)
+  sections = route.name === 'home'
+    ? sectionIds.map((id) => document.getElementById(id)).filter(Boolean)
+    : []
   sections.forEach((section) => resizeObserver.observe(section))
 }
 
@@ -89,6 +91,7 @@ const measureLayout = () => {
 }
 
 const sectionAtScroll = (scrollY) => {
+  if (route.name === 'project-case-study') return 'proyecto'
   if (scrollY <= 1) return 'inicio'
   if (scrollLimit > 1 && scrollY >= scrollLimit - 1 && sectionPositions.at(-1)?.id === 'contacto') {
     return 'contacto'

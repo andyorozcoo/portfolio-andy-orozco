@@ -14,6 +14,7 @@
     { "source": "/sobre-mi", "destination": "/index.html" },
     { "source": "/experiencia", "destination": "/index.html" },
     { "source": "/proyectos", "destination": "/index.html" },
+    { "source": "/proyectos/:slug", "destination": "/index.html" },
     { "source": "/proyecto", "destination": "/index.html" },
     { "source": "/habilidades", "destination": "/index.html" },
     { "source": "/stack", "destination": "/index.html" },
