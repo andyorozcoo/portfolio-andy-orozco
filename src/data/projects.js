@@ -15,7 +15,11 @@
  * @typedef {{ id: string, title: string, images: ProjectEvidence[] }} ProjectGalleryModule
  * @typedef {{ title: string, items: string[], tags?: string[] }} ProjectResponsibility Las descripciones son claves de traducción.
  * @typedef {{ id: string, title: string, technologies: string[] }} ProjectStackGroup
- * @typedef {{ nodes: { id: string, label: string, kind: string, technology?: string }[], connections: { from: string, to: string }[] }} ProjectDiagram
+ * @typedef {{
+ *   nodes: { id: string, label: string, kind: string, technology?: string, detail?: string }[],
+ *   connections: { from: string, to: string }[],
+ *   notes?: { title: string, description: string }[]
+ * }} ProjectDiagram
  * @typedef {{ label: string } | { year: number }} ProjectPeriod Granularidad confirmada del período.
  * @typedef {{
  *   id: string,
@@ -41,6 +45,7 @@
  * @property {{ type: 'professional' | 'university' | 'university-business', description: string, organization?: string }} context
  * @property {string} problem
  * @property {string} solution
+ * @property {string} [caseStudySolution] Clave de una descripción más amplia para el caso de estudio.
  * @property {string} role
  * @property {ProjectPeriod} [period]
  * @property {string} availability
@@ -384,25 +389,28 @@ const projectContent = [
   {
     id: 'matchgo',
     title: 'MatchGo',
+    summary: 'projects.matchgo.summary',
     context: {
       type: 'university',
       description: 'projects.matchgo.context',
     },
     problem: 'projects.matchgo.problem',
     solution: 'projects.matchgo.solution',
+    caseStudySolution: 'projects.matchgo.caseStudySolution',
     role: 'Backend & Full Stack Developer',
-    period: { year: 2026 },
+    period: { label: 'projects.matchgo.period' },
     availability: 'projects.availability.noDemo',
     architecture: 'projects.matchgo.architecture',
     diagram: {
       nodes: [
-        { id: 'web', label: 'projects.diagram.webClient', kind: 'web', technology: 'React' },
+        { id: 'web', label: 'projects.diagram.webClient', kind: 'web', technology: 'React', detail: 'Next.js · React · TypeScript' },
         { id: 'mobile', label: 'projects.diagram.mobileClient', kind: 'mobile', technology: 'Flutter' },
-        { id: 'gateway', label: 'API Gateway', kind: 'gateway' },
-        { id: 'identity', label: 'Identity', kind: 'service' },
-        { id: 'booking', label: 'Booking', kind: 'service' },
-        { id: 'competition', label: 'Competition', kind: 'service' },
-        { id: 'community', label: 'Community', kind: 'service' },
+        { id: 'gateway', label: 'API Gateway', kind: 'gateway', technology: 'YARP' },
+        { id: 'identity', label: 'Identity', kind: 'service', detail: 'projects.matchgo.diagram.serviceDatabase' },
+        { id: 'booking', label: 'Booking', kind: 'service', detail: 'projects.matchgo.diagram.serviceDatabase' },
+        { id: 'competition', label: 'Competition', kind: 'service', detail: 'projects.matchgo.diagram.serviceDatabase' },
+        { id: 'community', label: 'Community', kind: 'service', detail: 'projects.matchgo.diagram.serviceDatabase' },
+        { id: 'matchmaking', label: 'projects.matchgo.diagram.matchmaking', kind: 'model', technology: 'XGBoost · ONNX Runtime' },
       ],
       connections: [
         { from: 'web', to: 'gateway' },
@@ -411,39 +419,70 @@ const projectContent = [
         { from: 'gateway', to: 'booking' },
         { from: 'gateway', to: 'competition' },
         { from: 'gateway', to: 'community' },
+        { from: 'competition', to: 'matchmaking' },
       ],
     },
     stackEntries: [
       ['C#', 'backend'],
       ['.NET 10', 'backend'],
       ['ASP.NET Core', 'backend'],
-      ['EF Core', 'data'],
+      ['YARP', 'serviceIntegration'],
+      ['Entity Framework Core', 'data'],
       ['PostgreSQL', 'data'],
+      ['RabbitMQ', 'messaging'],
+      ['MassTransit', 'messaging'],
       ['SignalR', 'realtime'],
-      ['AWS S3', 'infrastructure'],
+      ['XGBoost', 'machineLearning'],
+      ['ONNX Runtime', 'machineLearning'],
+      ['S3', 'objectStorage'],
       ['Docker', 'infrastructure'],
+      ['Docker Compose', 'infrastructure'],
+      ['Next.js', 'frontend'],
       ['React', 'frontend'],
       ['TypeScript', 'frontend'],
       ['Flutter', 'mobile'],
+      ['Git', 'tooling'],
+      ['GitHub', 'tooling'],
     ],
     responsibilities: [
       {
-        title: 'projects.responsibility.competition',
-        items: ['projects.matchgo.contributions.1'],
-        tags: ['projects.architectureFlow.restApi'],
+        title: 'projects.matchgo.responsibility.backend',
+        items: ['projects.matchgo.contributions.backend'],
+        tags: ['ASP.NET Core', 'projects.architectureFlow.restApi'],
+      },
+      {
+        title: 'projects.matchgo.responsibility.distributed',
+        items: ['projects.matchgo.contributions.distributed'],
+        tags: ['YARP', 'Entity Framework Core', 'PostgreSQL'],
       },
       {
         title: 'projects.responsibility.messaging',
-        items: ['projects.matchgo.contributions.2'],
-        tags: ['SignalR', 'projects.caseStudy.tag.idempotency'],
+        items: ['projects.matchgo.contributions.messaging'],
+        tags: ['SignalR'],
       },
       {
-        title: 'projects.responsibility.reliability',
-        items: ['projects.matchgo.contributions.3'],
-        tags: ['AWS S3', 'projects.caseStudy.tag.regressionTesting'],
+        title: 'projects.matchgo.responsibility.matchmaking',
+        items: ['projects.matchgo.contributions.matchmaking'],
+        tags: ['XGBoost', 'ONNX Runtime', 'Flutter'],
+      },
+      {
+        title: 'projects.matchgo.responsibility.consistency',
+        items: ['projects.matchgo.contributions.consistency'],
+        tags: ['projects.caseStudy.tag.idempotency', 'S3'],
+      },
+      {
+        title: 'projects.matchgo.responsibility.quality',
+        items: ['projects.matchgo.contributions.quality'],
+        tags: ['projects.caseStudy.tag.regressionTesting'],
+      },
+      {
+        title: 'projects.matchgo.responsibility.collaboration',
+        items: ['projects.matchgo.contributions.collaboration'],
+        tags: ['Scrum', 'Git', 'GitHub', 'Pull Requests'],
       },
     ],
     features: ['projects.matchgo.feature.matchmaking'],
+    results: ['projects.matchgo.result.integrated'],
     gallery: [
       { id: 'web', title: 'projects.gallery.web', images: matchGoWebEvidence },
       { id: 'mobile', title: 'projects.gallery.mobile', images: matchGoMobileEvidence },

@@ -31,11 +31,13 @@ const nodeIcons = {
   api: 'm7 7-5 5 5 5m10-10 5 5-5 5m-4-13-2 16',
   gateway: 'M3 12h6m6 0h6m-6 0 4-6m-4 6 4 6 M9 9h6v6H9z',
   service: 'm12 2 9 5v10l-9 5-9-5V7z M3 7l9 5 9-5m-9 5v10',
+  model: 'M5 12h4m6 0h4M12 9V5m0 14v-4M9 9h6v6H9z M10 3h4v2h-4z M10 19h4v2h-4z M3 10h2v4H3z M19 10h2v4h-2z',
 }
 
-const labels = computed(() => new Map(props.diagram.nodes.map(({ id, label, technology }) => [
-  id, technology ? `${t(label)} (${technology})` : t(label),
-])))
+const labels = computed(() => new Map(props.diagram.nodes.map(({ id, label, technology, detail }) => {
+  const description = detail ? t(detail) : technology
+  return [id, description ? `${t(label)} (${description})` : t(label)]
+})))
 const levels = computed(() => {
   const { nodes, connections } = props.diagram
   const layers = []
@@ -122,7 +124,8 @@ watchPostEffect((onCleanup) => {
               <path :d="nodeIcons[node.kind]" />
             </svg>
             <span>{{ t(node.label) }}</span>
-            <small v-if="!compact">{{ node.technology ? node.technology + ' · ' : '' }}{{ t('projects.diagram.kind.' + node.kind) }}</small>
+            <small v-if="!compact && node.detail">{{ t(node.detail) }}</small>
+            <small v-else-if="!compact">{{ node.technology ? node.technology + ' · ' : '' }}{{ t('projects.diagram.kind.' + node.kind) }}</small>
           </MotionReveal>
         </div>
       </div>
@@ -132,6 +135,12 @@ watchPostEffect((onCleanup) => {
         {{ t('projects.caseStudy.connection', { from: labels.get(from), to: labels.get(to) }) }}
       </li>
     </ul>
+    <dl v-if="!compact && diagram.notes?.length" class="diagram-notes">
+      <div v-for="note in diagram.notes" :key="note.title">
+        <dt>{{ t(note.title) }}</dt>
+        <dd>{{ t(note.description) }}</dd>
+      </div>
+    </dl>
   </div>
 </template>
 
@@ -191,6 +200,16 @@ watchPostEffect((onCleanup) => {
 }
 
 .diagram-connections > path { fill: none; stroke: currentColor; stroke-width: 1.6; opacity: 0.9; }
+
+.diagram-notes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.9rem 1.4rem;
+  padding: 0.5rem clamp(0.65rem, 2.5vw, 2.25rem) 1rem;
+}
+
+.diagram-notes dt { color: var(--color-brand-blue); font: 0.75rem / 1.4 var(--font-mono); }
+.diagram-notes dd { color: var(--color-muted); font-size: 0.875rem; }
 
 @container (min-width: 30rem) {
   .diagram-flow {

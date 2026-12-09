@@ -188,7 +188,7 @@ function formatDate(date) {
             </div>
             <div>
               <h3>{{ t('projects.solution') }}</h3>
-              <p>{{ t(project.solution) }}</p>
+              <p>{{ t(project.caseStudySolution ?? project.solution) }}</p>
             </div>
           </div>
         </section>
