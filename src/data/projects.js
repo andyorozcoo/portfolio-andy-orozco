@@ -10,7 +10,21 @@
  *   alt: string,
  *   coverLabel?: string,
  *   thumbnail?: ProjectImageSource
- * }} ProjectEvidence La variante pequeña identifica las evidencias destacadas.
+ * }} ProjectEvidence coverLabel identifica las portadas y apunta a una clave traducible.
+ *
+ * @typedef {{ id: string, title: string, images: ProjectEvidence[] }} ProjectGalleryModule
+ * @typedef {{ title: string, items: string[], tags?: string[] }} ProjectResponsibility Las descripciones son claves de traducción.
+ * @typedef {{ id: string, title: string, technologies: string[] }} ProjectStackGroup
+ * @typedef {{ nodes: { id: string, label: string, kind: string, technology?: string }[], connections: { from: string, to: string }[] }} ProjectDiagram
+ * @typedef {{ label: string } | { year: number }} ProjectPeriod Granularidad confirmada del período.
+ * @typedef {{
+ *   id: string,
+ *   title: string,
+ *   source?: ProjectImageSource & { type: string },
+ *   poster?: ProjectImageSource,
+ *   captions?: { src: string, locale: 'es' | 'en' }[],
+ *   transcript?: string
+ * }} ProjectDemo Una demo está disponible cuando tiene un archivo de video en source.
  *
  * @typedef {Object} ProjectRecognition
  * @property {string} title
@@ -19,28 +33,58 @@
  * @property {'equipo' | 'individual'} recipient
  * @property {string} [evidenceUrl]
  *
- * @typedef {Object} Project
- * @property {string} id
+ * @typedef {Object} ProjectContent
+ * @property {string} id Identificador estable para el catálogo y la futura ruta.
  * @property {string} title
+ * @property {string} [summary] Clave de traducción. Se usa solution si se omite.
+ * @property {{ image: ProjectEvidence, domain: string }} [browserCover] Portada exclusiva del caso de estudio.
  * @property {{ type: 'professional' | 'university' | 'university-business', description: string, organization?: string }} context
  * @property {string} problem
  * @property {string} solution
  * @property {string} role
+ * @property {ProjectPeriod} [period]
  * @property {string} availability
- * @property {string[]} stack
- * @property {string[]} contributions Aportes individuales.
- * @property {string} [architecture]
- * @property {string[]} [architectureFlow]
+ * @property {[technology: string, group: string][]} stackEntries
+ * @property {ProjectResponsibility[]} responsibilities Aportes individuales por área.
+ * @property {string} architecture Clave de la explicación textual del diagrama.
+ * @property {ProjectDiagram} diagram
  * @property {string[]} [features] Características generales del proyecto.
  * @property {ProjectRecognition[]} [recognitions]
- * @property {ProjectEvidence[]} [evidence]
+ * @property {ProjectGalleryModule[]} gallery
+ * @property {boolean} [showProductGallery] Permite ocultar la sección multimedia del caso de estudio.
+ * @property {'pending'} [evidencePublication] Revisión de publicación pendiente para las evidencias del caso de estudio.
+ * @property {ProjectDemo[]} [demos]
+ * @property {string[]} [results] Claves para resultados confirmados.
+ * @property {string[]} [learnings] Claves para aprendizajes confirmados.
  * @property {{ website?: string, demo?: string, repository?: string, documentation?: string }} [links]
+ *
+ * @typedef {Omit<ProjectContent, 'stackEntries'> & {
+ *   summary: string,
+ *   cover: { type: 'images', images: ProjectEvidence[] } | { type: 'architecture' },
+ *   stackGroups: ProjectStackGroup[],
+ *   stack: string[],
+ *   contributions: string[],
+ *   evidence: ProjectEvidence[],
+ *   architectureFlow?: string[]
+ * }} Project stack, contributions, evidence y architectureFlow mantienen el contrato actual.
  */
 
-/** @type {Project} */
+/** @type {ProjectContent} */
 const betoYMas = {
   id: 'beto-y-mas',
   title: 'Beto y Más',
+  showProductGallery: false,
+  browserCover: {
+    domain: 'betoymas.com',
+    image: {
+      src: 'images/optimized/projects/beto-landing-desktop.jpg',
+      width: 1440,
+      height: 751,
+      title: 'projects.beto-y-mas.browserCover.title',
+      alt: 'projects.beto-y-mas.browserCover.alt',
+      description: 'projects.beto-y-mas.browserCover.description',
+    },
+  },
   context: {
     type: 'university-business',
     description: 'projects.beto-y-mas.context',
@@ -50,35 +94,76 @@ const betoYMas = {
   role: 'projects.beto-y-mas.role',
   availability: 'projects.availability.online',
   architecture: 'projects.beto-y-mas.architecture',
-  stack: ['Laravel', 'Vue 3', 'Inertia.js', 'MySQL', 'Tailwind CSS', 'Docker', 'Railway'],
-  contributions: [
-    'projects.beto-y-mas.contributions.1',
-    'projects.beto-y-mas.contributions.2',
-    'projects.beto-y-mas.contributions.3',
+  diagram: {
+    nodes: [
+      { id: 'interface', label: 'Vue 3', kind: 'web' },
+      { id: 'integration', label: 'Inertia.js', kind: 'adapter' },
+      { id: 'app', label: 'Laravel', kind: 'backend' },
+      { id: 'database', label: 'MySQL', kind: 'data' },
+    ],
+    connections: [
+      { from: 'interface', to: 'integration' },
+      { from: 'integration', to: 'app' },
+      { from: 'app', to: 'database' },
+    ],
+  },
+  stackEntries: [
+    ['Laravel', 'backend'],
+    ['Vue 3', 'frontend'],
+    ['Inertia.js', 'frontend'],
+    ['MySQL', 'data'],
+    ['Tailwind CSS', 'frontend'],
+    ['Docker', 'infrastructure'],
+    ['Railway', 'infrastructure'],
+  ],
+  responsibilities: [
+    {
+      title: 'projects.responsibility.loyalty',
+      items: ['projects.beto-y-mas.contributions.1'],
+      tags: ['projects.caseStudy.tag.pointsRewards'],
+    },
+    {
+      title: 'projects.responsibility.engagement',
+      items: ['projects.beto-y-mas.contributions.2'],
+      tags: ['projects.caseStudy.tag.notifications', 'projects.caseStudy.tag.gamification'],
+    },
+    {
+      title: 'projects.responsibility.quality',
+      items: ['projects.beto-y-mas.contributions.3'],
+      tags: ['projects.caseStudy.tag.functionalTesting', 'projects.caseStudy.tag.codeReview'],
+    },
   ],
   recognitions: [
     { title: 'projects.recognition.firstPlace', event: 'InfoContexto 2026', date: '2026-06-15', recipient: 'equipo' },
   ],
-  evidence: [
+  gallery: [
     {
-      src: 'images/optimized/projects/beto-showcase-preview.jpg',
-      width: 683,
-      height: 1600,
-      title: 'projects.evidence.beto-showcase-preview.title',
-      description: 'projects.evidence.beto-showcase-preview.description',
-      alt: 'projects.evidence.beto-showcase-preview.alt',
-      thumbnail: {
-        src: 'images/optimized/projects/beto-showcase-card.jpg',
-        width: 384,
-        height: 900,
-      },
+      id: 'overview',
+      title: 'projects.gallery.overview',
+      images: [
+        {
+          src: 'images/optimized/projects/beto-showcase-preview.jpg',
+          width: 683,
+          height: 1600,
+          title: 'projects.evidence.beto-showcase-preview.title',
+          description: 'projects.evidence.beto-showcase-preview.description',
+          alt: 'projects.evidence.beto-showcase-preview.alt',
+          coverLabel: 'projects.evidence.beto-showcase-preview.title',
+          thumbnail: {
+            src: 'images/optimized/projects/beto-showcase-card.jpg',
+            width: 384,
+            height: 900,
+          },
+        },
+      ],
     },
   ],
   links: { website: 'https://betoymas.com/' },
 }
 
+// Las capturas actuales conservan la revisión de publicación documentada en docs/qa/security-privacy-validation.md.
 /** @type {ProjectEvidence[]} */
-const crHomesEvidence = [
+const crHomesPublicEvidence = [
   {
     src: 'images/optimized/projects/cr-homes-realty/01-web-ficha-publica.webp',
     width: 1154,
@@ -86,13 +171,17 @@ const crHomesEvidence = [
     title: 'projects.evidence.01-web-ficha-publica.title',
     description: 'projects.evidence.01-web-ficha-publica.description',
     alt: 'projects.evidence.01-web-ficha-publica.alt',
-    coverLabel: 'Ficha pública',
+    coverLabel: 'projects.cover.publicListing',
     thumbnail: {
       src: 'images/optimized/projects/cr-homes-realty/01-web-ficha-publica-card.webp',
       width: 896,
       height: 479,
     },
   },
+]
+
+/** @type {ProjectEvidence[]} */
+const crHomesManagementEvidence = [
   {
     src: 'images/optimized/projects/cr-homes-realty/02-web-registro-propiedad.webp',
     width: 1153,
@@ -120,7 +209,7 @@ const crHomesEvidence = [
 ]
 
 /** @type {ProjectEvidence[]} */
-const matchGoEvidence = [
+const matchGoWebEvidence = [
   {
     src: 'images/optimized/projects/matchgo/01-web-detalle-complejo.webp',
     width: 1886,
@@ -128,7 +217,7 @@ const matchGoEvidence = [
     title: 'projects.evidence.01-web-detalle-complejo.title',
     description: 'projects.evidence.01-web-detalle-complejo.description',
     alt: 'projects.evidence.01-web-detalle-complejo.alt',
-    coverLabel: 'Web',
+    coverLabel: 'projects.gallery.web',
     thumbnail: {
       src: 'images/optimized/projects/matchgo/01-web-detalle-complejo-card.webp',
       width: 960,
@@ -159,6 +248,10 @@ const matchGoEvidence = [
     description: 'projects.evidence.04-web-partidos.description',
     alt: 'projects.evidence.04-web-partidos.alt',
   },
+]
+
+/** @type {ProjectEvidence[]} */
+const matchGoMobileEvidence = [
   {
     src: 'images/optimized/projects/matchgo/05-mobile-inicio-sesion.webp',
     width: 590,
@@ -182,7 +275,7 @@ const matchGoEvidence = [
     title: 'projects.evidence.07-mobile-rival-ia.title',
     description: 'projects.evidence.07-mobile-rival-ia.description',
     alt: 'projects.evidence.07-mobile-rival-ia.alt',
-    coverLabel: 'Móvil',
+    coverLabel: 'projects.gallery.mobile',
     thumbnail: {
       src: 'images/optimized/projects/matchgo/07-mobile-rival-ia-card.webp',
       width: 256,
@@ -215,11 +308,12 @@ const matchGoEvidence = [
   },
 ]
 
-/** @type {Project[]} */
-export const projects = [
+/** @type {ProjectContent[]} */
+const projectContent = [
   {
     id: 'cr-homes-realty',
     title: 'CR Homes Realty',
+    evidencePublication: 'pending',
     context: {
       type: 'professional',
       organization: 'Flameware Technologies',
@@ -228,15 +322,52 @@ export const projects = [
     problem: 'projects.cr-homes-realty.problem',
     solution: 'projects.cr-homes-realty.solution',
     role: 'Software Developer Intern',
+    period: { label: 'experience.internshipPeriod' },
     availability: 'projects.availability.noDemo',
     architecture: 'projects.cr-homes-realty.architecture',
-    stack: ['PHP', 'Flameware Framework', 'MySQL', 'Composer', 'Docker', 'Git', 'Scrum'],
-    contributions: [
-      'projects.cr-homes-realty.contributions.1',
-      'projects.cr-homes-realty.contributions.2',
-      'projects.cr-homes-realty.contributions.3',
+    diagram: {
+      nodes: [
+        { id: 'public-views', label: 'projects.diagram.publicPhpViews', kind: 'web', technology: 'PHP' },
+        { id: 'catalog-api', label: 'projects.diagram.catalogApi', kind: 'api' },
+        { id: 'app', label: 'Flameware Framework', kind: 'backend' },
+        { id: 'database', label: 'MySQL', kind: 'data' },
+      ],
+      connections: [
+        { from: 'public-views', to: 'app' },
+        { from: 'catalog-api', to: 'app' },
+        { from: 'app', to: 'database' },
+      ],
+    },
+    stackEntries: [
+      ['PHP', 'backend'],
+      ['Flameware Framework', 'backend'],
+      ['MySQL', 'data'],
+      ['Composer', 'tooling'],
+      ['Docker', 'infrastructure'],
+      ['Git', 'tooling'],
+      ['Scrum', 'methodology'],
     ],
-    evidence: crHomesEvidence,
+    responsibilities: [
+      {
+        title: 'projects.responsibility.catalogs',
+        items: ['projects.cr-homes-realty.contributions.1'],
+        tags: ['projects.architectureFlow.restApi', 'projects.caseStudy.tag.exceptionHandling'],
+      },
+      {
+        title: 'projects.responsibility.publicPropertyCatalog',
+        items: ['projects.cr-homes-realty.contributions.2'],
+        tags: ['projects.caseStudy.tag.viewCounts', 'projects.caseStudy.tag.similarProperties'],
+      },
+      {
+        title: 'projects.responsibility.geographicSearch',
+        items: ['projects.cr-homes-realty.contributions.3'],
+        tags: ['projects.caseStudy.tag.coordinateProtection', 'projects.caseStudy.tag.currencyConversion'],
+      },
+    ],
+    gallery: [
+      { id: 'public-catalog', title: 'projects.gallery.publicCatalog', images: crHomesPublicEvidence },
+      { id: 'property-management', title: 'projects.gallery.propertyManagement', images: crHomesManagementEvidence },
+    ],
   },
   betoYMas,
   {
@@ -249,16 +380,67 @@ export const projects = [
     problem: 'projects.matchgo.problem',
     solution: 'projects.matchgo.solution',
     role: 'Backend & Full Stack Developer',
+    period: { year: 2026 },
     availability: 'projects.availability.noDemo',
     architecture: 'projects.matchgo.architecture',
-    stack: ['C#', '.NET 10', 'ASP.NET Core', 'EF Core', 'PostgreSQL', 'SignalR', 'AWS S3', 'Docker', 'React', 'TypeScript', 'Flutter'],
-    contributions: [
-      'projects.matchgo.contributions.1',
-      'projects.matchgo.contributions.2',
-      'projects.matchgo.contributions.3',
+    diagram: {
+      nodes: [
+        { id: 'web', label: 'projects.diagram.webClient', kind: 'web', technology: 'React' },
+        { id: 'mobile', label: 'projects.diagram.mobileClient', kind: 'mobile', technology: 'Flutter' },
+        { id: 'gateway', label: 'API Gateway', kind: 'gateway' },
+        { id: 'identity', label: 'Identity', kind: 'service' },
+        { id: 'booking', label: 'Booking', kind: 'service' },
+        { id: 'competition', label: 'Competition', kind: 'service' },
+        { id: 'community', label: 'Community', kind: 'service' },
+      ],
+      connections: [
+        { from: 'web', to: 'gateway' },
+        { from: 'mobile', to: 'gateway' },
+        { from: 'gateway', to: 'identity' },
+        { from: 'gateway', to: 'booking' },
+        { from: 'gateway', to: 'competition' },
+        { from: 'gateway', to: 'community' },
+      ],
+    },
+    stackEntries: [
+      ['C#', 'backend'],
+      ['.NET 10', 'backend'],
+      ['ASP.NET Core', 'backend'],
+      ['EF Core', 'data'],
+      ['PostgreSQL', 'data'],
+      ['SignalR', 'realtime'],
+      ['AWS S3', 'infrastructure'],
+      ['Docker', 'infrastructure'],
+      ['React', 'frontend'],
+      ['TypeScript', 'frontend'],
+      ['Flutter', 'mobile'],
+    ],
+    responsibilities: [
+      {
+        title: 'projects.responsibility.competition',
+        items: ['projects.matchgo.contributions.1'],
+        tags: ['projects.architectureFlow.restApi'],
+      },
+      {
+        title: 'projects.responsibility.messaging',
+        items: ['projects.matchgo.contributions.2'],
+        tags: ['SignalR', 'projects.caseStudy.tag.idempotency'],
+      },
+      {
+        title: 'projects.responsibility.reliability',
+        items: ['projects.matchgo.contributions.3'],
+        tags: ['AWS S3', 'projects.caseStudy.tag.regressionTesting'],
+      },
     ],
     features: ['projects.matchgo.feature.matchmaking'],
-    evidence: matchGoEvidence,
+    gallery: [
+      { id: 'web', title: 'projects.gallery.web', images: matchGoWebEvidence },
+      { id: 'mobile', title: 'projects.gallery.mobile', images: matchGoMobileEvidence },
+    ],
+    demos: [
+      { id: 'mobile', title: 'projects.demo.mobile' },
+      { id: 'web', title: 'projects.demo.web' },
+    ],
   },
   {
     id: 'cima',
@@ -270,14 +452,72 @@ export const projects = [
     problem: 'projects.cima.problem',
     solution: 'projects.cima.solution',
     role: 'projects.cima.role',
+    period: { year: 2026 },
     availability: 'projects.availability.inProgress',
     architecture: 'projects.cima.architecture',
-    architectureFlow: ['Android', 'projects.architectureFlow.restApi', 'SQL Server'],
-    stack: ['ASP.NET Core', 'C#', 'SQL Server', 'EF Core', 'Kotlin', 'Jetpack Compose', 'JWT', 'Docker'],
-    contributions: [
-      'projects.cima.contributions.1',
-      'projects.cima.contributions.2',
-      'projects.cima.contributions.3',
+    diagram: {
+      nodes: [
+        { id: 'mobile', label: 'Android', kind: 'mobile' },
+        { id: 'api', label: 'projects.architectureFlow.restApi', kind: 'api', technology: 'ASP.NET Core' },
+        { id: 'database', label: 'SQL Server', kind: 'data' },
+      ],
+      connections: [
+        { from: 'mobile', to: 'api' },
+        { from: 'api', to: 'database' },
+      ],
+    },
+    stackEntries: [
+      ['ASP.NET Core', 'backend'],
+      ['C#', 'backend'],
+      ['SQL Server', 'data'],
+      ['EF Core', 'data'],
+      ['Kotlin', 'mobile'],
+      ['Jetpack Compose', 'mobile'],
+      ['JWT', 'authentication'],
+      ['Docker', 'infrastructure'],
     ],
+    responsibilities: [
+      {
+        title: 'projects.responsibility.financeApi',
+        items: ['projects.cima.contributions.1'],
+        tags: ['projects.architectureFlow.restApi'],
+      },
+      {
+        title: 'projects.responsibility.backendArchitecture',
+        items: ['projects.cima.contributions.2'],
+        tags: ['Clean Architecture', 'EF Core', 'JWT'],
+      },
+      {
+        title: 'projects.responsibility.mobileDevelopment',
+        items: ['projects.cima.contributions.3'],
+        tags: ['Kotlin', 'Jetpack Compose', 'MVVM'],
+      },
+    ],
+    gallery: [],
   },
 ]
+
+/** @type {Project[]} */
+export const projects = projectContent.map(({ stackEntries, ...project }) => {
+  /** @type {Map<string, ProjectStackGroup>} */
+  const groups = new Map()
+  for (const [technology, groupId] of stackEntries) {
+    if (!groups.has(groupId)) {
+      groups.set(groupId, { id: groupId, title: `projects.stackGroup.${groupId}`, technologies: [] })
+    }
+    groups.get(groupId).technologies.push(technology)
+  }
+
+  const evidence = project.gallery.flatMap(({ images }) => images)
+  const covers = evidence.filter(({ coverLabel }) => coverLabel)
+  return {
+    ...project,
+    summary: project.summary ?? project.solution,
+    cover: covers.length ? { type: 'images', images: covers } : { type: 'architecture' },
+    stackGroups: [...groups.values()],
+    stack: stackEntries.map(([technology]) => technology),
+    contributions: project.responsibilities.flatMap(({ items }) => items),
+    evidence,
+    architectureFlow: covers.length ? undefined : project.diagram.nodes.map(({ label }) => label),
+  }
+})
