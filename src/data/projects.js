@@ -57,7 +57,7 @@
  * @property {ProjectRecognition[]} [recognitions]
  * @property {ProjectGalleryModule[]} gallery
  * @property {boolean} [showProductGallery] Permite ocultar la sección multimedia del caso de estudio.
- * @property {'pending'} [evidencePublication] Revisión de publicación pendiente para las evidencias del caso de estudio.
+ * @property {'pending' | 'approved'} [evidencePublication] Estado de la autorización de publicación de las evidencias del caso de estudio.
  * @property {ProjectDemo[]} [demos]
  * @property {string[]} [results] Claves para resultados confirmados.
  * @property {string[]} [learnings] Claves para aprendizajes confirmados.
@@ -177,7 +177,7 @@ const betoYMas = {
   links: { website: 'https://betoymas.com/' },
 }
 
-// Las capturas actuales conservan la revisión de publicación documentada en docs/qa/security-privacy-validation.md.
+// La autorización de estas versiones está documentada en docs/qa/security-privacy-validation.md.
 /** @type {ProjectEvidence[]} */
 const crHomesPublicEvidence = [
   {
@@ -329,7 +329,8 @@ const projectContent = [
   {
     id: 'cr-homes-realty',
     title: 'CR Homes Realty',
-    evidencePublication: 'pending',
+    summary: 'projects.cr-homes-realty.summary',
+    evidencePublication: 'approved',
     context: {
       type: 'professional',
       organization: 'Flameware Technologies',
@@ -337,49 +338,72 @@ const projectContent = [
     },
     problem: 'projects.cr-homes-realty.problem',
     solution: 'projects.cr-homes-realty.solution',
+    caseStudySolution: 'projects.cr-homes-realty.caseStudySolution',
     role: 'Software Developer Intern',
     period: { label: 'experience.internshipPeriod' },
     availability: 'projects.availability.noDemo',
     architecture: 'projects.cr-homes-realty.architecture',
     diagram: {
       nodes: [
-        { id: 'public-views', label: 'projects.diagram.publicPhpViews', kind: 'web', technology: 'PHP' },
-        { id: 'catalog-api', label: 'projects.diagram.catalogApi', kind: 'api' },
-        { id: 'app', label: 'Flameware Framework', kind: 'backend' },
+        { id: 'web-views', label: 'projects.cr-homes-realty.diagram.webViews', kind: 'web', technology: 'PHP', detail: 'projects.cr-homes-realty.diagram.webViewsDetail' },
+        { id: 'routing', label: 'projects.cr-homes-realty.diagram.routing', kind: 'api', detail: 'projects.cr-homes-realty.diagram.routingDetail' },
+        { id: 'services', label: 'projects.cr-homes-realty.diagram.services', kind: 'backend', detail: 'projects.cr-homes-realty.diagram.servicesDetail' },
+        { id: 'repositories', label: 'projects.cr-homes-realty.diagram.repositories', kind: 'adapter', detail: 'Eloquent ORM' },
         { id: 'database', label: 'MySQL', kind: 'data' },
       ],
       connections: [
-        { from: 'public-views', to: 'app' },
-        { from: 'catalog-api', to: 'app' },
-        { from: 'app', to: 'database' },
+        { from: 'web-views', to: 'routing' },
+        { from: 'routing', to: 'services' },
+        { from: 'services', to: 'repositories' },
+        { from: 'repositories', to: 'database' },
       ],
     },
     stackEntries: [
       ['PHP', 'backend'],
       ['Flameware Framework', 'backend'],
       ['MySQL', 'data'],
+      ['Eloquent ORM', 'data'],
+      ['JavaScript', 'frontend'],
+      ['CSS', 'frontend'],
       ['Composer', 'tooling'],
       ['Docker', 'infrastructure'],
       ['Git', 'tooling'],
+      ['Jira', 'tooling'],
       ['Scrum', 'methodology'],
     ],
     responsibilities: [
       {
-        title: 'projects.responsibility.catalogs',
-        items: ['projects.cr-homes-realty.contributions.1'],
-        tags: ['projects.architectureFlow.restApi', 'projects.caseStudy.tag.exceptionHandling'],
+        title: 'projects.cr-homes-realty.responsibility.backend',
+        items: ['projects.cr-homes-realty.contributions.backend'],
+        tags: ['projects.architectureFlow.restApi', 'Flameware Framework', 'DTOs'],
+      },
+      {
+        title: 'projects.cr-homes-realty.responsibility.errorHandling',
+        items: ['projects.cr-homes-realty.contributions.errorHandling'],
+        tags: ['projects.caseStudy.tag.exceptionHandling', 'HTTP'],
+      },
+      {
+        title: 'projects.cr-homes-realty.responsibility.adminCatalog',
+        items: ['projects.cr-homes-realty.contributions.adminCatalog'],
+        tags: ['PHP'],
       },
       {
         title: 'projects.responsibility.publicPropertyCatalog',
-        items: ['projects.cr-homes-realty.contributions.2'],
+        items: ['projects.cr-homes-realty.contributions.publicCatalog'],
         tags: ['projects.caseStudy.tag.viewCounts', 'projects.caseStudy.tag.similarProperties'],
       },
       {
-        title: 'projects.responsibility.geographicSearch',
-        items: ['projects.cr-homes-realty.contributions.3'],
+        title: 'projects.cr-homes-realty.responsibility.geolocation',
+        items: ['projects.cr-homes-realty.contributions.geolocation'],
         tags: ['projects.caseStudy.tag.coordinateProtection', 'projects.caseStudy.tag.currencyConversion'],
       },
+      {
+        title: 'projects.cr-homes-realty.responsibility.quality',
+        items: ['projects.cr-homes-realty.contributions.quality'],
+        tags: ['Scrum', 'Git', 'projects.caseStudy.tag.functionalTesting'],
+      },
     ],
+    results: ['projects.cr-homes-realty.result.integration'],
     gallery: [
       { id: 'public-catalog', title: 'projects.gallery.publicCatalog', images: crHomesPublicEvidence },
       { id: 'property-management', title: 'projects.gallery.propertyManagement', images: crHomesManagementEvidence },
