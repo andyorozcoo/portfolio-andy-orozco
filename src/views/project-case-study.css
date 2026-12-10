@@ -229,6 +229,25 @@
   margin-block-start: 0.7rem;
 }
 
+.case-video-group { margin-block-start: 1.5rem; }
+.case-video-group + .case-video-group { margin-block-start: clamp(1.5rem, 4vw, 2.75rem); }
+.case-video-group h3 { color: var(--color-brand-blue); }
+.case-videos--mobile {
+  grid-template-columns: minmax(0, 14rem);
+  justify-content: center;
+}
+.case-videos--web {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
+}
+
+@media (min-width: 25rem) {
+  .case-videos--mobile { grid-template-columns: repeat(2, minmax(0, 14rem)); }
+}
+
+@media (min-width: 57rem) {
+  .case-videos--mobile { grid-template-columns: repeat(4, minmax(0, 14rem)); }
+}
+
 .case-gallery-portrait {
   --portrait-height: clamp(14rem, 26vw, 23rem);
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));

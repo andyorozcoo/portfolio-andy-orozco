@@ -2,7 +2,7 @@
 import { nextTick, ref, useId } from 'vue'
 import { useI18n } from '../../i18n'
 
-const props = defineProps({ demo: { type: Object, required: true } })
+defineProps({ demo: { type: Object, required: true } })
 const { locale, t } = useI18n()
 const baseUrl = import.meta.env.BASE_URL
 const player = ref(null)
@@ -21,11 +21,9 @@ async function loadVideo() {
   <figure
     v-if="demo.source"
     class="demo"
-    :class="{ 'demo--portrait': demo.source.width < demo.source.height }"
     :style="{ '--demo-ratio': demo.source.width / demo.source.height }"
     :aria-labelledby="titleId"
   >
-    <figcaption :id="titleId" class="font-semibold">{{ t(demo.title) }}</figcaption>
     <div class="demo-frame">
       <button
         v-if="!requested"
@@ -43,7 +41,12 @@ async function loadVideo() {
           loading="lazy"
           decoding="async"
         />
-        <span class="premium-button-secondary">{{ t('projects.caseStudy.loadVideo') }}</span>
+        <span class="demo-action">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+            <path d="M8 5v14l11-7z" />
+          </svg>
+          {{ t('projects.caseStudy.loadVideo') }}
+        </span>
       </button>
       <video
         v-else
@@ -53,6 +56,8 @@ async function loadVideo() {
         playsinline
         preload="none"
         tabindex="0"
+        :width="demo.source.width"
+        :height="demo.source.height"
         :aria-labelledby="titleId"
         :poster="demo.poster ? baseUrl + demo.poster.src : undefined"
         @error="unavailable = true"
@@ -71,24 +76,34 @@ async function loadVideo() {
       </video>
       <p v-if="unavailable" role="status" class="p-4 text-muted">{{ t('projects.caseStudy.videoUnavailable') }}</p>
     </div>
-    <details v-if="demo.transcript">
-      <summary class="cursor-pointer text-brand-blue">{{ t('projects.caseStudy.transcript') }}</summary>
-      <p class="text-muted">{{ t(demo.transcript) }}</p>
-    </details>
+    <figcaption>
+      <span :id="titleId" class="font-semibold">{{ t(demo.title) }}</span>
+      <details v-if="demo.transcript">
+        <summary class="cursor-pointer text-brand-blue">{{ t('projects.caseStudy.transcript') }}</summary>
+        <p class="text-muted">{{ t(demo.transcript) }}</p>
+      </details>
+    </figcaption>
   </figure>
 </template>
 
 <style scoped>
-.demo { display: grid; gap: 0.75rem; }
-.demo--portrait { inline-size: min(100%, 23rem, calc(65svh * var(--demo-ratio))); }
+.demo { display: grid; gap: 0.65rem; min-inline-size: 0; }
+.demo figcaption { font-size: 0.95rem; overflow-wrap: anywhere; }
+.demo details { margin-block-start: 0.35rem; font-size: 0.85rem; }
+.demo details p { margin-block-start: 0.3rem; }
 .demo-frame {
+  position: relative;
   display: grid;
   place-items: center;
   aspect-ratio: var(--demo-ratio);
+  overflow: hidden;
   border: 1px solid var(--color-line);
   border-radius: var(--radius-panel);
   background: var(--color-space);
 }
+
+.demo-frame:focus-within { outline: 2px solid var(--color-brand-cyan); outline-offset: 3px; }
+.demo-frame:hover { border-color: var(--color-brand-cyan); }
 
 .demo-trigger {
   position: relative;
@@ -107,5 +122,19 @@ async function loadVideo() {
 }
 
 .demo-trigger img { position: absolute; inset: 0; }
-.demo-trigger span { position: relative; }
+.demo-action {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  max-inline-size: calc(100% - 0.75rem);
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-space);
+  color: var(--color-foreground);
+  font-size: clamp(0.74rem, 1.6vw, 0.87rem);
+}
+.demo-action svg { flex: none; color: var(--color-brand-cyan); }
 </style>

@@ -324,6 +324,35 @@ const matchGoMobileEvidence = [
   },
 ]
 
+/** @type {ProjectDemo[]} */
+const matchGoDemos = [
+  ['mobile-reserva-directa', 'directBooking'],
+  ['mobile-reserva-y-matchmaking', 'matchmaking'],
+  ['mobile-equipos-e-invitaciones', 'teamInvites'],
+  ['mobile-comunidades-y-chat', 'communityChat'],
+  ['web-gestion-deportiva-y-horarios', 'venueManagement'],
+  ['web-reservas-comunidad-y-competicion', 'webCompetition'],
+].map(([id, label]) => {
+  const mobile = id.startsWith('mobile-')
+  const src = 'videos/matchgo/matchgo-' + id
+  return {
+    id,
+    title: `projects.matchgo.demo.${label}.title`,
+    transcript: `projects.matchgo.demo.${label}.description`,
+    source: {
+      src: src + '.mp4',
+      width: mobile ? 720 : 1280,
+      height: mobile ? 1560 : 656,
+      type: 'video/mp4',
+    },
+    poster: {
+      src: src + '-poster.jpg',
+      width: mobile ? 443 : 960,
+      height: mobile ? 960 : 492,
+    },
+  }
+})
+
 /** @type {ProjectContent[]} */
 const projectContent = [
   {
@@ -511,10 +540,7 @@ const projectContent = [
       { id: 'web', title: 'projects.gallery.web', images: matchGoWebEvidence },
       { id: 'mobile', title: 'projects.gallery.mobile', images: matchGoMobileEvidence },
     ],
-    demos: [
-      { id: 'mobile', title: 'projects.demo.mobile' },
-      { id: 'web', title: 'projects.demo.web' },
-    ],
+    demos: matchGoDemos,
   },
   {
     id: 'cima',

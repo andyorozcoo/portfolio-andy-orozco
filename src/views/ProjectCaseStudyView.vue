@@ -28,6 +28,7 @@ const sections = {
   context: { id: 'contexto', label: 'projects.caseStudy.context' },
   contributions: { id: 'aportes', label: 'projects.contributions' },
   architecture: { id: 'arquitectura', label: 'projects.architecture' },
+  demos: { id: 'demostraciones', label: 'projects.caseStudy.demos' },
   evidence: { id: 'evidencias', label: 'projects.evidenceHeading' },
   results: { id: 'resultados', label: 'projects.caseStudy.results' },
 }
@@ -43,6 +44,10 @@ const gallery = computed(() => canShowProductGallery.value
 const demos = computed(() => canShowProductGallery.value
   ? project.value?.demos?.filter(demo => demo.source?.src) ?? []
   : [])
+const demoGroups = computed(() => [
+  { id: 'mobile', title: 'projects.demo.mobile', videos: demos.value.filter(({ source }) => source.height > source.width) },
+  { id: 'web', title: 'projects.demo.web', videos: demos.value.filter(({ source }) => source.height <= source.width) },
+].filter(({ videos }) => videos.length > 0))
 const galleryImages = computed(() => gallery.value.flatMap(({ images }) => images))
 const viewerImages = computed(() => {
   const images = galleryImages.value
@@ -56,7 +61,6 @@ const specialties = computed(() => ['realtime', 'mobile', 'frontend', 'backend',
   .map(id => project.value?.stackGroups.find(group => group.id === id))
   .filter(Boolean)
   .slice(0, 2))
-const hasEvidence = computed(() => galleryImages.value.length > 0 || demos.value.length > 0)
 const hasResults = computed(() => {
   const current = project.value
   return !!(current?.results?.length || current?.learnings?.length || current?.recognitions?.length)
@@ -70,6 +74,12 @@ function openEvidence(event, image) {
   const initialIndex = images.indexOf(image)
   if (initialIndex < 0) return
   activeEvidence.value = { images, initialIndex, trigger: event.currentTarget }
+}
+
+function pauseOtherDemos(event) {
+  for (const player of event.currentTarget.querySelectorAll('video')) {
+    if (player !== event.target && !player.paused) player.pause()
+  }
 }
 
 function formatDate(date) {
@@ -239,7 +249,27 @@ function formatDate(date) {
           </div>
         </section>
 
-        <section v-if="hasEvidence" :id="sections.evidence.id" class="case-section" aria-labelledby="case-evidence-heading" data-case-section tabindex="-1">
+        <section
+          v-if="demoGroups.length"
+          :id="sections.demos.id"
+          class="case-section"
+          aria-labelledby="case-demos-heading"
+          data-case-section
+          tabindex="-1"
+          @play.capture="pauseOtherDemos"
+        >
+          <header class="case-section-heading">
+            <h2 id="case-demos-heading">{{ t(sections.demos.label) }}</h2>
+          </header>
+          <div v-for="group in demoGroups" :key="group.id" class="case-video-group">
+            <h3>{{ t(group.title) }}</h3>
+            <div class="case-videos" :class="'case-videos--' + group.id">
+              <VideoDemo v-for="demo in group.videos" :key="project.id + '-' + demo.id" :demo="demo" />
+            </div>
+          </div>
+        </section>
+
+        <section v-if="galleryImages.length" :id="sections.evidence.id" class="case-section" aria-labelledby="case-evidence-heading" data-case-section tabindex="-1">
           <header class="case-section-heading">
             <h2 id="case-evidence-heading">{{ t(sections.evidence.label) }}</h2>
           </header>
@@ -275,12 +305,6 @@ function formatDate(date) {
                   <p>{{ t(image.description) }}</p>
                 </figcaption>
               </figure>
-            </div>
-          </div>
-          <div v-if="demos.length" class="case-gallery-module">
-            <h3>{{ t('projects.caseStudy.demos') }}</h3>
-            <div class="case-videos">
-              <VideoDemo v-for="demo in demos" :key="project.id + '-' + demo.id" :demo="demo" />
             </div>
           </div>
         </section>
