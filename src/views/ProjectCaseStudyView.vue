@@ -31,11 +31,18 @@ const sections = {
   demos: { id: 'demostraciones', label: 'projects.caseStudy.demos' },
   evidence: { id: 'evidencias', label: 'projects.evidenceHeading' },
   results: { id: 'resultados', label: 'projects.caseStudy.results' },
+  development: { id: 'estado-desarrollo', label: 'projects.caseStudy.developmentStatus' },
 }
 
 const browserCover = computed(() => project.value?.evidencePublication === 'pending' ? null : project.value?.browserCover)
 const coverImages = computed(() => project.value?.evidencePublication !== 'pending' &&
   project.value?.cover.type === 'images' ? project.value.cover.images : [])
+const deviceShowcase = computed(() => {
+  if (!project.value?.deviceShowcaseCaption) return null
+  const web = coverImages.value.find(image => image.width > image.height)
+  const mobile = coverImages.value.find(image => image.height > image.width)
+  return web && mobile ? [web, mobile] : null
+})
 const canShowProductGallery = computed(() => project.value?.showProductGallery !== false &&
   project.value?.evidencePublication !== 'pending')
 const gallery = computed(() => canShowProductGallery.value
@@ -69,8 +76,7 @@ const activeEvidence = shallowRef(null)
 
 watch(() => route.fullPath, () => { activeEvidence.value = null })
 
-function openEvidence(event, image) {
-  const images = viewerImages.value
+function openEvidence(event, image, images = viewerImages.value) {
   const initialIndex = images.indexOf(image)
   if (initialIndex < 0) return
   activeEvidence.value = { images, initialIndex, trigger: event.currentTarget }
@@ -90,8 +96,8 @@ function formatDate(date) {
 <template>
   <div class="case-study section-shell">
     <div class="section-container">
-      <RouterLink :to="projectList" class="text-link case-back">
-        <span aria-hidden="true">←</span>{{ t('projects.caseStudy.back') }}
+      <RouterLink :to="projectList" class="premium-button-secondary case-back">
+        <span class="project-nav-arrow" aria-hidden="true">←</span>{{ t('projects.caseStudy.back') }}
       </RouterLink>
 
       <article v-if="project" aria-labelledby="case-study-heading">
@@ -107,7 +113,7 @@ function formatDate(date) {
             <dl class="case-meta">
               <div>
                 <dt>{{ t('projects.individualRole') }}</dt>
-                <dd>{{ t(project.role) }}</dd>
+                <dd>{{ t(project.caseStudyRole ?? project.role) }}</dd>
               </div>
               <div v-if="project.period">
                 <dt>{{ t('projects.caseStudy.period') }}</dt>
@@ -135,7 +141,40 @@ function formatDate(date) {
             </a>
           </div>
 
-          <MotionReveal v-if="browserCover" :key="browserCover.image.src" class="case-browser" :y="16" :start-opacity="0.88">
+          <figure v-if="deviceShowcase" class="case-device-showcase">
+            <div class="case-device-stage">
+              <MotionReveal
+                v-for="(image, index) in deviceShowcase"
+                :key="image.src"
+                :class="index === 0 ? 'case-device-web' : 'case-device-mobile'"
+                :delay-ms="index * 90"
+                :y="index === 0 ? 14 : 18"
+                :start-opacity="0.88"
+              >
+                <component :is="index === 0 ? ProjectBrowserFrame : 'div'" v-bind="index === 0 ? { domain: '' } : {}">
+                  <button
+                    type="button"
+                    class="case-image-trigger case-device-trigger"
+                    aria-haspopup="dialog"
+                    :aria-label="t('projects.expandEvidence', { image: t(image.title), project: project.title })"
+                    @click="openEvidence($event, image, deviceShowcase)"
+                  >
+                    <img
+                      :src="baseUrl + (image.thumbnail ?? image).src"
+                      :alt="t(image.alt)"
+                      :width="(image.thumbnail ?? image).width"
+                      :height="(image.thumbnail ?? image).height"
+                      decoding="async"
+                    />
+                    <span class="case-expand" aria-hidden="true">↗</span>
+                  </button>
+                </component>
+              </MotionReveal>
+            </div>
+            <figcaption>{{ t(project.deviceShowcaseCaption) }}</figcaption>
+          </figure>
+
+          <MotionReveal v-else-if="browserCover" :key="browserCover.image.src" class="case-browser" :y="16" :start-opacity="0.88">
             <ProjectBrowserFrame :domain="browserCover.domain">
               <button
                 type="button"
@@ -180,7 +219,7 @@ function formatDate(date) {
               </template>
               <div v-else class="case-cover-diagram" aria-hidden="true">
                 <p class="editorial-meta text-brand-blue">{{ t('projects.architecture') }}</p>
-                <ProjectArchitectureDiagram :diagram="project.diagram" compact />
+                <ProjectArchitectureDiagram :diagram="project.coverDiagram ?? project.diagram" compact />
               </div>
             </div>
           </div>
@@ -288,7 +327,7 @@ function formatDate(date) {
                   class="case-gallery-image case-image-trigger"
                   aria-haspopup="dialog"
                   :aria-label="t('projects.expandEvidence', { image: t(image.title), project: project.title })"
-                  @click="openEvidence($event, image)"
+                  @click="openEvidence($event, image, galleryImages)"
                 >
                   <img
                     :src="baseUrl + (image.thumbnail ?? image).src"
@@ -309,7 +348,14 @@ function formatDate(date) {
           </div>
         </section>
 
-        <section v-if="hasResults" :id="sections.results.id" class="case-section" aria-labelledby="case-results-heading" data-case-section tabindex="-1">
+        <section v-if="project.developmentStatus" :id="sections.development.id" class="case-section" aria-labelledby="case-development-heading" data-case-section tabindex="-1">
+          <header class="case-section-heading">
+            <h2 id="case-development-heading">{{ t(sections.development.label) }}</h2>
+          </header>
+          <p class="case-lead">{{ t(project.developmentStatus) }}</p>
+        </section>
+
+        <section v-else-if="hasResults" :id="sections.results.id" class="case-section" aria-labelledby="case-results-heading" data-case-section tabindex="-1">
           <header class="case-section-heading">
             <h2 id="case-results-heading">{{ t(project.learnings?.length ? sections.results.label : 'projects.caseStudy.projectResults') }}</h2>
           </header>

@@ -63,10 +63,10 @@ const { moveSpotlight, cancelSpotlight } = useProjectSpotlight()
             :aria-label="t('projects.caseStudy.coverLink', { image: t(image.title), project: project.title })"
           >
             <img
-              :src="`${baseUrl}${image.thumbnail.src}`"
+              :src="baseUrl + (image.thumbnail ?? image).src"
               alt=""
-              :width="image.thumbnail.width"
-              :height="image.thumbnail.height"
+              :width="(image.thumbnail ?? image).width"
+              :height="(image.thumbnail ?? image).height"
               loading="lazy"
               decoding="async"
             />
@@ -108,10 +108,11 @@ const { moveSpotlight, cancelSpotlight } = useProjectSpotlight()
             <div class="project-entry-actions">
               <RouterLink
                 :to="destination"
-                class="premium-button-secondary"
-                :aria-label="t('projects.viewDetailsFor', { project: project.title })"
+                class="premium-button-secondary project-view-link"
+                :aria-label="t('projects.viewProjectFor', { project: project.title })"
               >
-                {{ t('projects.viewDetails') }}
+                {{ t('projects.viewProject') }}
+                <span class="project-nav-arrow" aria-hidden="true">→</span>
               </RouterLink>
               <a
                 v-if="project.links?.website"

@@ -41,6 +41,7 @@ const aboutCards = [
     description: 'formation.diplomado.description',
     evidence: {
       file: 'diplomado-programacion-2025.webp',
+      label: 'formation.viewDiploma',
       width: 1265,
       height: 946,
       alt: 'formation.diplomado.alt',
@@ -54,6 +55,7 @@ const aboutCards = [
     description: 'formation.merito.description',
     evidence: {
       file: 'merito-estudiantil-2024.webp',
+      label: 'formation.viewCertificate',
       width: 1268,
       height: 999,
       alt: 'formation.merito.alt',
@@ -119,18 +121,19 @@ const openEvidence = (event, card) => {
               {{ card.year }}
             </time>
             <MotionReveal as="article" class="formation-entry" :x="index % 2 === 0 ? -28 : 28" :y="0">
-              <h3 class="text-xl font-semibold tracking-tight">{{ t(card.title) }}</h3>
+              <h3 :id="'formation-title-' + card.id" class="text-xl font-semibold tracking-tight">{{ t(card.title) }}</h3>
               <p class="mt-1 text-sm text-muted">{{ formationInstitution }}</p>
               <p class="mt-2.5 text-base leading-relaxed text-muted">{{ t(card.description) }}</p>
               <button
                 v-if="card.evidence"
                 type="button"
-                class="text-link formation-evidence"
+                class="premium-button-secondary formation-evidence"
                 aria-haspopup="dialog"
-                :aria-label="t('formation.viewEvidenceFor', { title: t(card.title) })"
+                :aria-describedby="'formation-title-' + card.id"
                 @click="openEvidence($event, card)"
               >
-                {{ t('formation.viewEvidence') }}
+                {{ t(card.evidence.label) }}
+                <span aria-hidden="true">↗</span>
               </button>
             </MotionReveal>
           </li>

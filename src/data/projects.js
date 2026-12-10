@@ -42,17 +42,20 @@
  * @property {string} title
  * @property {string} [summary] Clave de traducción. Se usa solution si se omite.
  * @property {{ image: ProjectEvidence, domain: string }} [browserCover] Portada exclusiva del caso de estudio.
+ * @property {string} [deviceShowcaseCaption] Descripción común para una portada con capturas web y móvil.
  * @property {{ type: 'professional' | 'university' | 'university-business', description: string, organization?: string }} context
  * @property {string} problem
  * @property {string} solution
  * @property {string} [caseStudySolution] Clave de una descripción más amplia para el caso de estudio.
  * @property {string} role
+ * @property {string} [caseStudyRole] Variante del rol para el Hero del caso de estudio.
  * @property {ProjectPeriod} [period]
  * @property {string} availability
  * @property {[technology: string, group: string][]} stackEntries
  * @property {ProjectResponsibility[]} responsibilities Aportes individuales por área.
  * @property {string} architecture Clave de la explicación textual del diagrama.
  * @property {ProjectDiagram} diagram
+ * @property {ProjectDiagram} [coverDiagram] Vista resumida para la portada de arquitectura.
  * @property {string[]} [features] Características generales del proyecto.
  * @property {ProjectRecognition[]} [recognitions]
  * @property {ProjectGalleryModule[]} gallery
@@ -61,6 +64,7 @@
  * @property {ProjectDemo[]} [demos]
  * @property {string[]} [results] Claves para resultados confirmados.
  * @property {string[]} [learnings] Claves para aprendizajes confirmados.
+ * @property {string} [developmentStatus] Clave de la descripción del estado del desarrollo.
  * @property {{ website?: string, demo?: string, repository?: string, documentation?: string }} [links]
  *
  * @typedef {Omit<ProjectContent, 'stackEntries'> & {
@@ -98,6 +102,7 @@ const betoYMas = {
   problem: 'projects.beto-y-mas.problem',
   solution: 'projects.beto-y-mas.solution',
   role: 'projects.beto-y-mas.role',
+  caseStudyRole: 'projects.beto-y-mas.caseStudyRole',
   availability: 'projects.availability.online',
   architecture: 'projects.beto-y-mas.architecture',
   diagram: {
@@ -187,7 +192,6 @@ const crHomesPublicEvidence = [
     title: 'projects.evidence.01-web-ficha-publica.title',
     description: 'projects.evidence.01-web-ficha-publica.description',
     alt: 'projects.evidence.01-web-ficha-publica.alt',
-    coverLabel: 'projects.cover.publicListing',
     thumbnail: {
       src: 'images/optimized/projects/cr-homes-realty/01-web-ficha-publica-card.webp',
       width: 896,
@@ -221,6 +225,7 @@ const crHomesManagementEvidence = [
     title: 'projects.evidence.04-web-detalle-propiedad.title',
     description: 'projects.evidence.04-web-detalle-propiedad.description',
     alt: 'projects.evidence.04-web-detalle-propiedad.alt',
+    coverLabel: 'projects.evidence.04-web-detalle-propiedad.title',
   },
 ]
 
@@ -263,6 +268,22 @@ const matchGoWebEvidence = [
     title: 'projects.evidence.04-web-partidos.title',
     description: 'projects.evidence.04-web-partidos.description',
     alt: 'projects.evidence.04-web-partidos.alt',
+  },
+  {
+    src: 'images/optimized/projects/matchgo/11-web-reportes.jpg',
+    width: 1890,
+    height: 1018,
+    title: 'projects.evidence.11-web-reportes.title',
+    description: 'projects.evidence.11-web-reportes.description',
+    alt: 'projects.evidence.11-web-reportes.alt',
+  },
+  {
+    src: 'images/optimized/projects/matchgo/12-web-disponibilidad-precios.jpg',
+    width: 1874,
+    height: 974,
+    title: 'projects.evidence.12-web-disponibilidad-precios.title',
+    description: 'projects.evidence.12-web-disponibilidad-precios.description',
+    alt: 'projects.evidence.12-web-disponibilidad-precios.alt',
   },
 ]
 
@@ -353,6 +374,21 @@ const matchGoDemos = [
   }
 })
 
+const cimaSystemNodes = {
+  mobile: { id: 'mobile', label: 'Android', kind: 'mobile' },
+  api: { id: 'api', label: 'projects.architectureFlow.restApi', kind: 'api', technology: 'ASP.NET Core' },
+  database: { id: 'database', label: 'SQL Server', kind: 'data' },
+}
+
+/** @type {ProjectDiagram} */
+const cimaCoverDiagram = {
+  nodes: Object.values(cimaSystemNodes),
+  connections: [
+    { from: 'mobile', to: 'api' },
+    { from: 'api', to: 'database' },
+  ],
+}
+
 /** @type {ProjectContent[]} */
 const projectContent = [
   {
@@ -442,6 +478,7 @@ const projectContent = [
   {
     id: 'matchgo',
     title: 'MatchGo',
+    deviceShowcaseCaption: 'projects.matchgo.deviceShowcaseCaption',
     summary: 'projects.matchgo.summary',
     context: {
       type: 'university',
@@ -545,54 +582,80 @@ const projectContent = [
   {
     id: 'cima',
     title: 'CIMA',
+    summary: 'projects.cima.summary',
     context: {
       type: 'university',
       description: 'projects.cima.context',
     },
     problem: 'projects.cima.problem',
     solution: 'projects.cima.solution',
+    caseStudySolution: 'projects.cima.caseStudySolution',
     role: 'projects.cima.role',
     period: { year: 2026 },
     availability: 'projects.availability.inProgress',
     architecture: 'projects.cima.architecture',
+    coverDiagram: cimaCoverDiagram,
     diagram: {
       nodes: [
-        { id: 'mobile', label: 'Android', kind: 'mobile' },
-        { id: 'api', label: 'projects.architectureFlow.restApi', kind: 'api', technology: 'ASP.NET Core' },
-        { id: 'database', label: 'SQL Server', kind: 'data' },
+        cimaSystemNodes.mobile,
+        { id: 'api', label: 'API', kind: 'api', detail: 'projects.cima.diagram.api' },
+        { id: 'application', label: 'Application', kind: 'backend', detail: 'projects.cima.diagram.application' },
+        { id: 'domain', label: 'Domain', kind: 'backend', detail: 'projects.cima.diagram.domain' },
+        { id: 'infrastructure', label: 'Infrastructure', kind: 'adapter', detail: 'projects.cima.diagram.infrastructure' },
+        cimaSystemNodes.database,
       ],
       connections: [
         { from: 'mobile', to: 'api' },
-        { from: 'api', to: 'database' },
+        { from: 'api', to: 'application' },
+        { from: 'application', to: 'domain' },
+        { from: 'application', to: 'infrastructure' },
+        { from: 'infrastructure', to: 'database' },
       ],
     },
     stackEntries: [
       ['ASP.NET Core', 'backend'],
       ['C#', 'backend'],
       ['SQL Server', 'data'],
-      ['EF Core', 'data'],
+      ['Entity Framework Core', 'data'],
       ['Kotlin', 'mobile'],
       ['Jetpack Compose', 'mobile'],
       ['JWT', 'authentication'],
       ['Docker', 'infrastructure'],
+      ['Docker Compose', 'infrastructure'],
     ],
     responsibilities: [
       {
-        title: 'projects.responsibility.financeApi',
-        items: ['projects.cima.contributions.1'],
-        tags: ['projects.architectureFlow.restApi'],
+        title: 'projects.cima.responsibility.architecture',
+        items: ['projects.cima.contributions.architecture'],
+        tags: ['Clean Architecture'],
       },
       {
-        title: 'projects.responsibility.backendArchitecture',
-        items: ['projects.cima.contributions.2'],
-        tags: ['Clean Architecture', 'EF Core', 'JWT'],
+        title: 'projects.cima.responsibility.backend',
+        items: ['projects.cima.contributions.backend'],
+        tags: ['ASP.NET Core', 'projects.architectureFlow.restApi'],
+      },
+      {
+        title: 'projects.cima.responsibility.security',
+        items: ['projects.cima.contributions.security'],
+        tags: ['JWT'],
+      },
+      {
+        title: 'projects.cima.responsibility.persistence',
+        items: ['projects.cima.contributions.persistence'],
+        tags: ['SQL Server', 'Entity Framework Core'],
       },
       {
         title: 'projects.responsibility.mobileDevelopment',
-        items: ['projects.cima.contributions.3'],
+        items: ['projects.cima.contributions.mobile'],
         tags: ['Kotlin', 'Jetpack Compose', 'MVVM'],
       },
+      {
+        title: 'projects.cima.responsibility.quality',
+        items: ['projects.cima.contributions.quality'],
+        tags: ['Docker Compose'],
+      },
     ],
+    developmentStatus: 'projects.cima.developmentStatus',
     gallery: [],
   },
 ]
@@ -618,6 +681,6 @@ export const projects = projectContent.map(({ stackEntries, ...project }) => {
     stack: stackEntries.map(([technology]) => technology),
     contributions: project.responsibilities.flatMap(({ items }) => items),
     evidence,
-    architectureFlow: covers.length ? undefined : project.diagram.nodes.map(({ label }) => label),
+    architectureFlow: covers.length ? undefined : (project.coverDiagram ?? project.diagram).nodes.map(({ label }) => label),
   }
 })

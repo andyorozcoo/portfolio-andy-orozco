@@ -69,31 +69,6 @@ onBeforeUnmount(() => {
           </RouterLink>
           <CvDownloadMenu />
         </MotionReveal>
-        <MotionReveal class="hero-links flex-wrap" :delay-ms="360" :y="18">
-          <RouterLink
-            :to="{ path: '/', hash: '#proyecto' }"
-            aria-current-value="false"
-            class="text-link"
-          >
-            {{ t('hero.projects') }}
-          </RouterLink>
-          <a
-            href="https://www.linkedin.com/in/andy-orozco"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="text-link"
-          >
-            LinkedIn
-          </a>
-          <a
-            href="https://github.com/andyorozcoo"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="text-link"
-          >
-            GitHub
-          </a>
-        </MotionReveal>
       </div>
 
       <div class="hero-workspace">
