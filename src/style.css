@@ -2,6 +2,7 @@
 
 @theme {
   --color-space: #07111f;
+  --color-portfolio: #0b1320;
   --color-brand-violet: #9ba8ff;
   --color-brand-magenta: #9ba8ff;
   --color-brand-cyan: #63b8ff;
@@ -21,7 +22,7 @@
 
 :root {
   color: var(--color-foreground);
-  background-color: var(--color-space);
+  background-color: var(--color-portfolio);
   font-family: var(--font-sans);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -43,7 +44,7 @@ body {
   min-height: 100vh;
   margin: 0;
   overflow-x: hidden;
-  background: var(--color-space);
+  background: var(--color-portfolio);
   line-height: 1.65;
 }
 

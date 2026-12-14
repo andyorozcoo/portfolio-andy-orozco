@@ -17,7 +17,7 @@ const skipToContent = () => {
 
 <template>
   <div
-    class="relative isolate flex min-h-screen flex-col bg-space text-foreground"
+    class="relative isolate flex min-h-screen flex-col bg-portfolio text-foreground"
     :class="$route.name === 'project-case-study' ? 'overflow-x-clip' : 'overflow-x-hidden'"
   >
     <a href="#contenido" class="skip-link" @click.prevent="skipToContent">{{ t('accessibility.skipToContent') }}</a>
