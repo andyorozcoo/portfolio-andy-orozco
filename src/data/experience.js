@@ -6,6 +6,7 @@
  * @property {string} alt
  * @property {string} title
  * @property {string} [description]
+ * @property {boolean} [uncroppedPreview] Conserva el encuadre completo en la previsualización.
  *
  * @typedef {Object} Experience
  * @property {string} id
@@ -123,9 +124,10 @@ export const experiences = [
         description: 'experience.gallery.assistant-cycle-01.description',
       },
       {
-        src: '/images/optimized/experience/assistant-limon.jpg',
-        width: 446,
-        height: 900,
+        src: '/images/optimized/experience/assistant-sports-team.webp',
+        width: 1600,
+        height: 898,
+        uncroppedPreview: true,
         alt: 'experience.gallery.assistant-limon.alt',
         title: 'experience.gallery.assistant-limon.title',
         description: 'experience.gallery.assistant-limon.description',
@@ -169,6 +171,15 @@ export const experiences = [
         alt: 'experience.gallery.assistant-team.alt',
         title: 'experience.gallery.assistant-team.title',
         description: 'experience.gallery.assistant-team.description',
+      },
+      {
+        src: '/images/optimized/experience/assistant-promotion-team.webp',
+        width: 1600,
+        height: 1200,
+        uncroppedPreview: true,
+        alt: 'experience.gallery.assistant-promotion-team.alt',
+        title: 'experience.gallery.assistant-promotion-team.title',
+        description: 'experience.gallery.assistant-promotion-team.description',
       },
     ],
   },
