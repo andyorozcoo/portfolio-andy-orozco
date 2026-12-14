@@ -715,6 +715,10 @@ article {
   object-fit: cover;
   object-position: center 42%;
 }
+.university-slide .university-slide-image--uncropped {
+  object-fit: contain;
+  object-position: center;
+}
 .university-arrow, .university-expand {
   position: absolute;
   z-index: 1;
@@ -742,7 +746,7 @@ article {
 .university-arrow:hover { color: var(--color-brand-blue); }
 @media (prefers-reduced-motion: no-preference) {
   .university-shift-enter-active, .university-shift-leave-active {
-    transition: transform 600ms var(--ease-interface);
+    transition: transform 400ms var(--ease-interface);
   }
   .university-shift-enter-from { transform: translateX(var(--slide-enter)); }
   .university-shift-leave-to { transform: translateX(var(--slide-leave)); }

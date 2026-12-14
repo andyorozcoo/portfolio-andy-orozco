@@ -22,6 +22,7 @@ const hovered = ref(false)
 const focused = ref(false)
 const paused = ref(false)
 const touching = ref(false)
+const manualPending = ref(false)
 const direction = ref(1)
 const unavailableImages = ref(new Set())
 const dialog = ref(null)
@@ -48,10 +49,20 @@ onMounted(() => {
 })
 
 const playing = computed(() => props.items.length > 1 && inView.value && pageVisible.value &&
-  !reducedMotion.value && !paused.value && !hovered.value && !focused.value && !touching.value && !isOpen.value)
+  !reducedMotion.value && !paused.value && !hovered.value && !focused.value && !touching.value &&
+  !manualPending.value && !isOpen.value)
 
-const step = async (offset) => {
+const clearInteractionPauses = () => {
+  hovered.value = false
+  focused.value = false
+}
+
+const step = async (offset, { automatic = false } = {}) => {
   const id = ++requestId
+  if (!automatic) {
+    manualPending.value = true
+    clearInteractionPauses()
+  }
   const next = indexAt(offset)
   const { src } = props.items[next]
   if (!unavailableImages.value.has(src)) {
@@ -66,15 +77,16 @@ const step = async (offset) => {
   if (id !== requestId) return
   direction.value = offset
   activeIndex.value = next
+  if (!automatic) manualPending.value = false
 }
 
 watch([playing, activeIndex], ([enabled], _, onCleanup) => {
   if (!enabled) return
   let automaticRequest
   const timer = window.setTimeout(() => {
-    step(1)
+    step(1, { automatic: true })
     automaticRequest = requestId
-  }, 4000)
+  }, 3000)
   onCleanup(() => {
     window.clearTimeout(timer)
     if (automaticRequest === requestId) ++requestId
@@ -83,6 +95,7 @@ watch([playing, activeIndex], ([enabled], _, onCleanup) => {
 
 const openGallery = (event) => {
   ++requestId
+  manualPending.value = false
   trigger = event.currentTarget
   dialog.value.showModal()
   isOpen.value = true
@@ -92,10 +105,13 @@ const openGallery = (event) => {
 
 const restoreFocus = () => {
   touching.value = false
-  isOpen.value = false
+  touchStart = null
   document.body.classList.remove('menu-open')
   trigger?.focus({ preventScroll: true })
   trigger = null
+  // Returning focus to the opener should not prolong the interaction pause.
+  clearInteractionPauses()
+  isOpen.value = false
 }
 
 onBeforeUnmount(() => {
@@ -133,7 +149,7 @@ const onTouchEnd = (event) => {
 
 <template>
   <div v-if="items.length" class="university-gallery"
-    @pointerenter="hovered = $event.pointerType !== 'touch'" @pointerleave="hovered = false"
+    @pointermove="hovered = $event.pointerType !== 'touch'" @pointerleave="hovered = false"
     @focusin="focused = true" @focusout="focused = $event.currentTarget.contains($event.relatedTarget)">
     <div ref="stage" class="university-stage" role="group" :aria-roledescription="t('gallery.carousel')" :aria-label="t('gallery.universityPhotos')"
       :style="{ '--slide-enter': direction > 0 ? '100%' : '-100%', '--slide-leave': direction > 0 ? '-100%' : '100%' }"
@@ -149,6 +165,7 @@ const onTouchEnd = (event) => {
           <img
             v-if="!unavailableImages.has(activeImage.src)"
             :key="activeImage.src"
+            :class="{ 'university-slide-image--uncropped': activeImage.uncroppedPreview }"
             :src="activeImage.src"
             :alt="t(activeImage.alt)"
             :width="activeImage.width"
