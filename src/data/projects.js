@@ -35,6 +35,9 @@
  * @property {string} event
  * @property {string} date Fecha en formato ISO.
  * @property {'equipo' | 'individual'} recipient
+ * @property {string} [institution]
+ * @property {string} [summary]
+ * @property {ProjectEvidence} [image]
  * @property {string} [evidenceUrl]
  *
  * @typedef {Object} ProjectContent
@@ -155,7 +158,22 @@ const betoYMas = {
     },
   ],
   recognitions: [
-    { title: 'projects.recognition.firstPlace', event: 'InfoContexto 2026', date: '2026-06-15', recipient: 'equipo' },
+    {
+      title: 'projects.recognition.firstPlace',
+      event: 'InfoContexto 2026',
+      date: '2026-06-15',
+      recipient: 'equipo',
+      institution: 'Universidad Nacional de Costa Rica',
+      summary: 'projects.beto-y-mas.recognitionSummary',
+      image: {
+        src: 'images/optimized/projects/beto-equipo-infocontexto-2026.webp',
+        width: 1280,
+        height: 1600,
+        title: 'projects.beto-y-mas.recognitionImage.title',
+        alt: 'projects.beto-y-mas.recognitionImage.alt',
+        description: 'projects.beto-y-mas.recognitionImage.description',
+      },
+    },
   ],
   gallery: [
     {

@@ -360,10 +360,46 @@ function formatDate(date) {
             <h2 id="case-results-heading">{{ t(project.learnings?.length ? sections.results.label : 'projects.caseStudy.projectResults') }}</h2>
           </header>
           <div v-if="project.recognitions?.length" class="case-recognitions">
-            <MotionReveal v-for="recognition in project.recognitions" :key="recognition.event" class="case-recognition" :y="14" :start-opacity="0.65">
-              <p class="editorial-meta">{{ t(recognition.recipient === 'equipo' ? 'projects.teamRecognition' : 'projects.recognition') }}</p>
-              <h3>{{ t(recognition.title) }}</h3>
-              <p class="case-recognition-event">{{ recognition.event }} <span aria-hidden="true">·</span> <time :datetime="recognition.date">{{ formatDate(recognition.date) }}</time></p>
+            <MotionReveal
+              v-for="recognition in project.recognitions"
+              :key="recognition.event"
+              class="case-recognition"
+              :class="{ 'case-recognition--with-photo': recognition.image }"
+              :y="14"
+              :start-opacity="0.65"
+            >
+              <button
+                v-if="recognition.image"
+                type="button"
+                class="case-image-trigger case-recognition-photo"
+                aria-haspopup="dialog"
+                :aria-label="t('projects.expandEvidence', { image: t(recognition.image.title), project: project.title })"
+                @click="openEvidence($event, recognition.image, [recognition.image])"
+              >
+                <img
+                  :src="baseUrl + recognition.image.src"
+                  :alt="t(recognition.image.alt)"
+                  :width="recognition.image.width"
+                  :height="recognition.image.height"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span class="case-expand" aria-hidden="true">↗</span>
+              </button>
+              <div>
+                <p class="editorial-meta">{{ t(recognition.recipient === 'equipo' ? 'projects.teamRecognition' : 'projects.recognition') }}</p>
+                <h3>{{ recognition.image
+                  ? t('projects.recognition.placementAtEvent', { placement: t(recognition.title), event: recognition.event })
+                  : t(recognition.title) }}</h3>
+                <p v-if="recognition.summary" class="case-recognition-summary">{{ t(recognition.summary) }}</p>
+                <p v-if="recognition.institution" class="case-recognition-institution">{{ recognition.institution }}</p>
+                <p class="case-recognition-event">
+                  <template v-if="!recognition.image">
+                    {{ recognition.event }} <span aria-hidden="true">·</span>
+                  </template>
+                  <time :datetime="recognition.date">{{ formatDate(recognition.date) }}</time>
+                </p>
+              </div>
             </MotionReveal>
           </div>
           <ul v-if="project.results?.length" class="case-confirmed">

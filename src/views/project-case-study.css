@@ -379,6 +379,52 @@
 .case-recognition .editorial-meta { color: var(--color-brand-amber); }
 .case-recognitions h3 { margin-block: 0.3rem 0.15rem; font-size: clamp(1.25rem, calc(1.15rem + 0.5vw), 1.5rem); letter-spacing: -0.01em; }
 .case-recognition-event { color: var(--color-muted); }
+.case-recognition--with-photo {
+  --recognition-photo-width: clamp(14.5rem, 21vw, 16rem);
+  display: grid;
+  align-items: center;
+  justify-content: start;
+  gap: 1.125rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: start;
+}
+.case-recognition--with-photo h3 {
+  margin-block: 0.45rem 0.55rem;
+  color: var(--color-foreground);
+  font-size: clamp(1.5rem, calc(1.3rem + 0.65vw), 1.875rem);
+}
+.case-recognition-summary {
+  max-inline-size: 54ch;
+  font-size: var(--case-body-size);
+  line-height: 1.65;
+}
+.case-recognition-institution {
+  margin-block-start: 0.9rem;
+  color: var(--color-muted);
+  font-size: var(--case-body-size);
+}
+.case-recognition--with-photo .case-recognition-event { font-size: 0.875rem; }
+.case-recognition-photo {
+  justify-self: start;
+  inline-size: min(100%, var(--recognition-photo-width));
+  border-radius: var(--radius-control);
+}
+.case-recognition-photo img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: inherit;
+}
+
+@media (min-width: 42rem) {
+  .case-recognition--with-photo {
+    grid-template-columns: var(--recognition-photo-width) fit-content(34rem);
+    gap: clamp(2rem, 3vw, 2.5rem);
+  }
+}
+
 .case-confirmed { margin-block: 0.6rem 1.15rem; padding-inline-start: 1.25rem; list-style: disc; }
 
 .case-next {
