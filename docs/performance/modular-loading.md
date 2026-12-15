@@ -1,6 +1,14 @@
 # Carga modular y navegación — PP-10 / H1.4
 
-## PP-36 — Componentes y chunks
+## Estado en V2.0
+
+Vue Router usa una sola vista diferida para `/proyectos/:slug`. La página principal conserva anclas estables y módulos asíncronos de Experiencia, Habilidades y Contacto solicitados al montar sus padres. La vista de proyecto monta el visor solo al abrir una imagen. El módulo del reproductor se solicita al montar las demostraciones de MatchGo y cada MP4 se incorpora tras una acción del visitante.
+
+La aplicación usa Vue Router para actualizar el historial y respeta `savedPosition` al volver o avanzar. Las reescrituras de Vercel incluyen los nueve alias heredados y la ruta dinámica de proyectos. Consulta la [validación de la versión](../qa/release-validation.md) para las pruebas actuales.
+
+## Registro histórico de PP-10
+
+### PP-36 — Componentes y chunks
 
 `HomeView.vue` declara con `defineAsyncComponent` las secciones `ExperienceSection`, `SkillsSection` y `ContactSection`; `ExperienceCard.vue` declara de igual forma `ImageCarousel`. `npm run build` completó correctamente y generó estos archivos JavaScript separados:
 
@@ -13,7 +21,7 @@
 
 La vista monta las tres secciones al renderizar la página y la tarjeta de experiencia monta el carrusel. Por ello, los imports dinámicos separan el código en chunks, pero **no implementan carga diferida por viewport**. No se identificó un fallo de compilación ni una dependencia faltante que requiera corrección. El orden y tiempo de descarga efectivos quedan pendientes de una traza de Network.
 
-## PP-37 — Navegación
+### PP-37 — Navegación
 
 `router/index.js` define `/` y redirecciones de rutas heredadas a anclas de la página única. `Navbar.vue` desplaza a la sección, cierra el menú móvil y actualiza el fragmento de la URL con `history.replaceState`. El desplazamiento consulta `prefers-reduced-motion`: es inmediato con movimiento reducido y suave en los demás casos.
 
