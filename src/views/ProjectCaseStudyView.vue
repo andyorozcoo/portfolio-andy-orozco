@@ -4,6 +4,8 @@ import { RouterLink, useRoute } from 'vue-router'
 import MotionReveal from '../components/ui/MotionReveal.vue'
 import ProjectArchitectureDiagram from '../components/ui/ProjectArchitectureDiagram.vue'
 import ProjectBrowserFrame from '../components/ui/ProjectBrowserFrame.vue'
+import ProjectGalleryCarousel from '../components/ui/ProjectGalleryCarousel.vue'
+import ProjectPlatformSelector from '../components/ui/ProjectPlatformSelector.vue'
 import { useProjectSpotlight } from '../composables/useProjectSpotlight'
 import { projects } from '../data/projects'
 import { useI18n } from '../i18n'
@@ -48,13 +50,18 @@ const canShowProductGallery = computed(() => project.value?.showProductGallery !
 const gallery = computed(() => canShowProductGallery.value
   ? project.value?.gallery.filter(({ images }) => images.length) ?? []
   : [])
+const platforms = computed(() => gallery.value.filter(module => module.carousel))
+const selectedPlatform = shallowRef('web')
+const visibleGallery = computed(() => gallery.value.filter(module => !module.carousel || module.id === selectedPlatform.value))
 const demos = computed(() => canShowProductGallery.value
   ? project.value?.demos?.filter(demo => demo.source?.src) ?? []
   : [])
 const demoGroups = computed(() => [
-  { id: 'mobile', title: 'projects.demo.mobile', videos: demos.value.filter(({ source }) => source.height > source.width) },
   { id: 'web', title: 'projects.demo.web', videos: demos.value.filter(({ source }) => source.height <= source.width) },
+  { id: 'mobile', title: 'projects.demo.mobile', videos: demos.value.filter(({ source }) => source.height > source.width) },
 ].filter(({ videos }) => videos.length > 0))
+const demoPlatform = shallowRef('web')
+const activeDemoGroup = computed(() => demoGroups.value.find(group => group.id === demoPlatform.value) ?? demoGroups.value[0])
 const galleryImages = computed(() => gallery.value.flatMap(({ images }) => images))
 const viewerImages = computed(() => {
   const images = galleryImages.value
@@ -289,7 +296,7 @@ function formatDate(date) {
         </section>
 
         <section
-          v-if="demoGroups.length"
+          v-if="activeDemoGroup"
           :id="sections.demos.id"
           class="case-section"
           aria-labelledby="case-demos-heading"
@@ -300,34 +307,58 @@ function formatDate(date) {
           <header class="case-section-heading">
             <h2 id="case-demos-heading">{{ t(sections.demos.label) }}</h2>
           </header>
-          <div v-for="group in demoGroups" :key="group.id" class="case-video-group">
-            <h3>{{ t(group.title) }}</h3>
-            <div class="case-videos" :class="'case-videos--' + group.id">
-              <VideoDemo v-for="demo in group.videos" :key="project.id + '-' + demo.id" :demo="demo" />
+          <ProjectPlatformSelector
+            v-model="demoPlatform"
+            :platforms="demoGroups"
+            aria-labelledby="case-demos-heading"
+          />
+          <ProjectGalleryCarousel
+            class="case-gallery-module"
+            :title="t(activeDemoGroup.title)"
+            :platform="activeDemoGroup.id"
+            :total="activeDemoGroup.videos.length"
+            :previous-label="t('gallery.previous')"
+            :next-label="t('gallery.next')"
+          >
+            <div v-for="demo in activeDemoGroup.videos" :key="demo.id" class="case-demo-slide">
+              <VideoDemo :demo="demo" />
             </div>
-          </div>
+          </ProjectGalleryCarousel>
         </section>
 
         <section v-if="galleryImages.length" :id="sections.evidence.id" class="case-section" aria-labelledby="case-evidence-heading" data-case-section tabindex="-1">
           <header class="case-section-heading">
             <h2 id="case-evidence-heading">{{ t(sections.evidence.label) }}</h2>
           </header>
-          <div v-for="module in gallery" :key="module.id" class="case-gallery-module">
-            <h3>{{ t(module.title) }}</h3>
-            <div
-              class="case-gallery"
-              :class="{
+          <ProjectPlatformSelector
+            v-if="platforms.length"
+            v-model="selectedPlatform"
+            :platforms="platforms"
+            aria-labelledby="case-evidence-heading"
+          />
+          <div v-for="module in visibleGallery" :key="module.carousel ? 'platform-gallery' : module.id" class="case-gallery-module">
+            <h3 v-if="!module.carousel">{{ t(module.title) }}</h3>
+            <component
+              :is="module.carousel ? ProjectGalleryCarousel : 'div'"
+              v-bind="module.carousel ? { title: t(module.title), total: module.images.length, platform: module.id } : {}"
+              :class="module.carousel ? undefined : ['case-gallery', {
                 'case-gallery-portrait': module.images.every(image => image.height > image.width),
                 'case-gallery-single': module.images.length === 1,
-              }"
+              }]"
             >
-              <figure v-for="image in module.images" :key="image.src" :style="{ '--image-ratio': image.width / image.height }">
+              <figure
+                v-for="image in module.images"
+                :key="image.src"
+                class="case-gallery-card"
+                :class="{ 'case-gallery-card--portrait': module.carousel === 'portrait' }"
+                :style="{ '--image-ratio': image.width / image.height }"
+              >
                 <button
                   type="button"
                   class="case-gallery-image case-image-trigger"
                   aria-haspopup="dialog"
                   :aria-label="t('projects.expandEvidence', { image: t(image.title), project: project.title })"
-                  @click="openEvidence($event, image, galleryImages)"
+                  @click="openEvidence($event, image, module.carousel ? module.images : galleryImages)"
                 >
                   <img
                     :src="baseUrl + (image.thumbnail ?? image).src"
@@ -344,7 +375,7 @@ function formatDate(date) {
                   <p>{{ t(image.description) }}</p>
                 </figcaption>
               </figure>
-            </div>
+            </component>
           </div>
         </section>
 

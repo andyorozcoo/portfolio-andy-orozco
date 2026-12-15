@@ -272,27 +272,36 @@ article {
   transition: color 180ms, background-color 180ms;
 }
 
-.nav-link:hover, .nav-link.is-active {
-  color: var(--color-foreground);
-  background: var(--color-surface-soft);
+.nav-link:hover { color: var(--color-foreground); }
+.nav-link.is-active { color: var(--color-brand-blue); }
+.mobile-nav-label { position: relative; }
+.mobile-nav [aria-current="location"] .mobile-nav-label::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -0.25rem;
+  width: min(55%, 2em);
+  height: 2px;
+  margin-inline: auto;
+  border-radius: 2px;
+  background: var(--color-brand-cyan);
 }
 
 .nav-indicator {
   position: absolute;
   bottom: 0.35rem;
   left: 0;
-  width: 1px;
   height: 2px;
+  border-radius: 2px;
   background: var(--color-brand-cyan);
   opacity: 0;
   pointer-events: none;
-  transform-origin: left center;
 }
 
 .nav-indicator.is-visible { opacity: 1; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .nav-indicator { transition: transform 300ms var(--ease-interface), opacity 180ms ease; }
+  .nav-indicator { transition: transform 300ms var(--ease-interface), width 300ms var(--ease-interface), opacity 180ms ease; }
 }
 
 .nav-toggle {

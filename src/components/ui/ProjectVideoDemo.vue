@@ -1,5 +1,5 @@
 <script setup>
-import { nextTick, ref, useId } from 'vue'
+import { nextTick, ref, useId, watch } from 'vue'
 import { useI18n } from '../../i18n'
 
 defineProps({ demo: { type: Object, required: true } })
@@ -9,6 +9,19 @@ const player = ref(null)
 const requested = ref(false)
 const unavailable = ref(false)
 const titleId = useId()
+
+watch(player, (video, previous, onCleanup) => {
+  if (!video) return
+  const observer = new IntersectionObserver(entries => {
+    const latest = entries[entries.length - 1]
+    if (latest.intersectionRatio === 0 && !video.paused) video.pause()
+  }, { root: video.closest('.project-carousel-track'), threshold: [0, 0.001] })
+  observer.observe(video)
+  onCleanup(() => {
+    observer.disconnect()
+    if (!video.paused) video.pause()
+  })
+}, { flush: 'post' })
 
 async function loadVideo() {
   requested.value = true
@@ -21,6 +34,7 @@ async function loadVideo() {
   <figure
     v-if="demo.source"
     class="demo"
+    :class="{ 'demo-portrait': demo.source.height > demo.source.width }"
     :style="{ '--demo-ratio': demo.source.width / demo.source.height }"
     :aria-labelledby="titleId"
   >
@@ -88,6 +102,7 @@ async function loadVideo() {
 
 <style scoped>
 .demo { display: grid; gap: 0.65rem; min-inline-size: 0; }
+.demo-portrait { max-inline-size: 14rem; margin-inline: auto; }
 .demo figcaption { font-size: 0.95rem; overflow-wrap: anywhere; }
 .demo details { margin-block-start: 0.35rem; font-size: 0.85rem; }
 .demo details p { margin-block-start: 0.3rem; }

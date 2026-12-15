@@ -12,7 +12,7 @@
  *   thumbnail?: ProjectImageSource
  * }} ProjectEvidence coverLabel identifica las portadas y apunta a una clave traducible.
  *
- * @typedef {{ id: string, title: string, images: ProjectEvidence[] }} ProjectGalleryModule
+ * @typedef {{ id: string, title: string, images: ProjectEvidence[], carousel?: 'landscape' | 'portrait' }} ProjectGalleryModule
  * @typedef {{ title: string, items: string[], tags?: string[] }} ProjectResponsibility Las descripciones son claves de traducción.
  * @typedef {{ id: string, title: string, technologies: string[] }} ProjectStackGroup
  * @typedef {{
@@ -589,8 +589,8 @@ const projectContent = [
     features: ['projects.matchgo.feature.matchmaking'],
     results: ['projects.matchgo.result.integrated'],
     gallery: [
-      { id: 'web', title: 'projects.gallery.web', images: matchGoWebEvidence },
-      { id: 'mobile', title: 'projects.gallery.mobile', images: matchGoMobileEvidence },
+      { id: 'web', title: 'projects.gallery.web', images: matchGoWebEvidence, carousel: 'landscape' },
+      { id: 'mobile', title: 'projects.gallery.mobile', images: matchGoMobileEvidence, carousel: 'portrait' },
     ],
     demos: matchGoDemos,
   },
