@@ -38,7 +38,6 @@
  * @property {string} [institution]
  * @property {string} [summary]
  * @property {ProjectEvidence} [image]
- * @property {string} [evidenceUrl]
  *
  * @typedef {Object} ProjectContent
  * @property {string} id Identificador estable para el catálogo y la futura ruta.
@@ -75,10 +74,8 @@
  *   cover: { type: 'images', images: ProjectEvidence[] } | { type: 'architecture' },
  *   stackGroups: ProjectStackGroup[],
  *   stack: string[],
- *   contributions: string[],
- *   evidence: ProjectEvidence[],
  *   architectureFlow?: string[]
- * }} Project stack, contributions, evidence y architectureFlow mantienen el contrato actual.
+ * }} Project
  */
 
 /** @type {ProjectContent} */
@@ -697,8 +694,6 @@ export const projects = projectContent.map(({ stackEntries, ...project }) => {
     cover: covers.length ? { type: 'images', images: covers } : { type: 'architecture' },
     stackGroups: [...groups.values()],
     stack: stackEntries.map(([technology]) => technology),
-    contributions: project.responsibilities.flatMap(({ items }) => items),
-    evidence,
     architectureFlow: covers.length ? undefined : (project.coverDiagram ?? project.diagram).nodes.map(({ label }) => label),
   }
 })

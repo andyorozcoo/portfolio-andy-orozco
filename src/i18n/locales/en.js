@@ -119,6 +119,8 @@ export default {
   'hero.role': 'Backend & Full Stack Developer',
   'metadata.description': 'Backend & Full Stack Developer based in Costa Rica. Explore my experience, software projects, REST APIs, and technical skills.',
   'metadata.title': 'Andy Orozco Castro | Backend & Full Stack Developer',
+  'metadata.projectTitle': '{project} | Case study by Andy Orozco Castro',
+  'metadata.projectNotFoundTitle': 'Project not found | Andy Orozco Castro',
   'navigation.about': 'About me',
   'navigation.closeMenu': 'Close navigation menu',
   'navigation.contact': 'Contact',

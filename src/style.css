@@ -1148,11 +1148,6 @@ body:has(.project-details-dialog[open]) { overflow: hidden; }
   letter-spacing: -0.03em;
 }
 
-.project-dialog-header h2:focus-visible {
-  outline: 2px solid var(--color-brand-blue);
-  outline-offset: 3px;
-}
-
 .project-dialog-context {
   margin-block-start: 0.35rem;
   color: var(--color-muted);

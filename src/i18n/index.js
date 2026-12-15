@@ -11,8 +11,6 @@ const currentLocale = readonly(locale)
 function applyLocale(value) {
   document.documentElement.lang = value
   locale.value = value
-  document.title = t('metadata.title')
-  document.querySelector('meta[name="description"]')?.setAttribute('content', t('metadata.description'))
 }
 
 export function initializeI18n() {
