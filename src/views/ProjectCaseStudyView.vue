@@ -51,7 +51,11 @@ const gallery = computed(() => canShowProductGallery.value
   ? project.value?.gallery.filter(({ images }) => images.length) ?? []
   : [])
 const platforms = computed(() => gallery.value.filter(module => module.carousel))
-const selectedPlatform = shallowRef('web')
+const preferredGalleryCategory = shallowRef(null)
+const selectedPlatform = computed({
+  get: () => platforms.value.find(module => module.id === preferredGalleryCategory.value)?.id ?? platforms.value[0]?.id,
+  set: id => { preferredGalleryCategory.value = id },
+})
 const visibleGallery = computed(() => gallery.value.filter(module => !module.carousel || module.id === selectedPlatform.value))
 const demos = computed(() => canShowProductGallery.value
   ? project.value?.demos?.filter(demo => demo.source?.src) ?? []
@@ -211,7 +215,7 @@ function formatDate(date) {
                     class="case-image-trigger"
                     aria-haspopup="dialog"
                     :aria-label="t('projects.expandEvidence', { image: t(image.title), project: project.title })"
-                    @click="openEvidence($event, image)"
+                    @click="openEvidence($event, image, coverImages)"
                   >
                     <img
                       :src="baseUrl + (image.thumbnail ?? image).src"
@@ -328,10 +332,11 @@ function formatDate(date) {
 
         <section v-if="galleryImages.length" :id="sections.evidence.id" class="case-section" aria-labelledby="case-evidence-heading" data-case-section tabindex="-1">
           <header class="case-section-heading">
-            <h2 id="case-evidence-heading">{{ t(sections.evidence.label) }}</h2>
+            <h2 id="case-evidence-heading">{{ t(project.galleryIntro?.title ?? sections.evidence.label) }}</h2>
+            <p v-if="project.galleryIntro?.description" class="case-lead mt-2">{{ t(project.galleryIntro.description) }}</p>
           </header>
           <ProjectPlatformSelector
-            v-if="platforms.length"
+            v-if="platforms.length > 1"
             v-model="selectedPlatform"
             :platforms="platforms"
             aria-labelledby="case-evidence-heading"

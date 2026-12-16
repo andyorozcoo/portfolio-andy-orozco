@@ -61,6 +61,7 @@
  * @property {string[]} [features] Características generales del proyecto.
  * @property {ProjectRecognition[]} [recognitions]
  * @property {ProjectGalleryModule[]} gallery
+ * @property {{ title: string, description: string }} [galleryIntro] Claves traducibles para la introducción de la galería.
  * @property {boolean} [showProductGallery] Permite ocultar la sección multimedia del caso de estudio.
  * @property {'pending' | 'approved'} [evidencePublication] Estado de la autorización de publicación de las evidencias del caso de estudio.
  * @property {ProjectDemo[]} [demos]
@@ -199,7 +200,7 @@ const betoYMas = {
 
 // La autorización de estas versiones está documentada en docs/qa/security-privacy-validation.md.
 /** @type {ProjectEvidence[]} */
-const crHomesPublicEvidence = [
+const crHomesEvidence = [
   {
     src: 'images/optimized/projects/cr-homes-realty/01-web-ficha-publica.webp',
     width: 1154,
@@ -213,10 +214,6 @@ const crHomesPublicEvidence = [
       height: 479,
     },
   },
-]
-
-/** @type {ProjectEvidence[]} */
-const crHomesManagementEvidence = [
   {
     src: 'images/optimized/projects/cr-homes-realty/02-web-registro-propiedad.webp',
     width: 1153,
@@ -484,9 +481,12 @@ const projectContent = [
       },
     ],
     results: ['projects.cr-homes-realty.result.integration'],
+    galleryIntro: {
+      title: 'projects.cr-homes-realty.gallery.title',
+      description: 'projects.cr-homes-realty.gallery.description',
+    },
     gallery: [
-      { id: 'public-catalog', title: 'projects.gallery.publicCatalog', images: crHomesPublicEvidence },
-      { id: 'property-management', title: 'projects.gallery.propertyManagement', images: crHomesManagementEvidence },
+      { id: 'system-views', title: 'projects.cr-homes-realty.gallery.title', images: crHomesEvidence, carousel: 'landscape' },
     ],
   },
   betoYMas,
