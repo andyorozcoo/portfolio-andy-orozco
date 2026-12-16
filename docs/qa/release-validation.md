@@ -2,9 +2,9 @@
 
 **Rama:** `feature/visual-atmosphere-refinement` · **Fecha:** 14 de diciembre de 2026.
 
-**Dictamen:** apta técnicamente para integrarse en `dev`. Completar los pendientes de privacidad antes de exponer una vista previa o desplegar en producción. Las pruebas en navegador y la verificación de Vercel siguen pendientes.
+**Dictamen de PP-52:** validación técnica local aprobada en `dev` y pendientes de permisos de publicación cerrados por confirmación del propietario del portafolio. Las pruebas en navegador y la verificación de Vercel siguen pendientes.
 
-## Resultados locales
+## Resultados históricos del Bloque 4
 
 | Área | Estado | Evidencia |
 | --- | --- | --- |
@@ -27,7 +27,7 @@ Las validaciones de navegación e interacción usan historial en memoria, DOM si
 | Crítico | Ninguno identificado en las comprobaciones ejecutadas. | — |
 | Importante | Los casos de estudio compartían el título y la descripción de inicio. Sus URLs faltaban en el sitemap. | Corregido. El navegador actualiza el título, la descripción y el canonical por ruta, con el texto en el idioma activo. El XML incluye los cuatro casos. |
 | Importante | El HTML inicial de la SPA conserva el canonical raíz y la tarjeta social general en todas las rutas. Los slugs inexistentes se resuelven con un mensaje en la aplicación. | Limitación documentada. Un servicio que usa solo el HTML inicial puede agrupar rutas bajo el canonical raíz o mostrar la tarjeta general. La reescritura tampoco define un 404 HTTP por slug inexistente. Véase la [validación SEO](../seo/validation.md). |
-| Importante | Queda por confirmar que los datos de las capturas de MatchGo sean de demostración o publicables, y los permisos de las fotos grupales. La foto de Promoción Estudiantil muestra una placa y la de InfoContexto muestra un código en la pantalla del evento. | Pendiente antes de publicar. La autorización de las cuatro capturas de CR Homes Realty y la de los seis videos de MatchGo están documentadas. Véase la [revisión de privacidad](security-privacy-validation.md). |
+| Importante | Al cierre del Bloque 4 faltaba confirmar los permisos de las capturas de MatchGo y las fotos grupales. La foto de Promoción Estudiantil mostraba una matrícula y la de InfoContexto un código en la pantalla. | Cerrado en PP-52. Se ocultaron los dos identificadores y el propietario confirmó los permisos. Véase la [revisión de privacidad](security-privacy-validation.md). |
 | Menor | Vestigios del diálogo anterior en datos derivados y en una regla CSS de foco. | Corregido. El visor compartido conserva los estilos que utiliza. |
 | Menor | Un componente, un catálogo y tres recursos de `src/` carecen de consumidores detectados. Trece fotos antiguas sin consumo directo se copian desde `public/` y suman 3 629 111 bytes. El HTML compartido también incluye la precarga del retrato de inicio en las rutas de proyecto. | Conservados para evitar una limpieza sin alcance definido. Medir en Red el coste de la precarga al abrir un caso directamente. |
 
@@ -39,5 +39,17 @@ Las validaciones de navegación e interacción usan historial en memoria, DOM si
 | M2 | Historial y accesos directos | Abrir y recargar los cuatro casos y un slug inexistente. Navegar por las tarjetas, anterior/siguiente y el regreso a proyectos. Probar Atrás/Adelante, anclas, ScrollSpy y persistencia del idioma tras recargar. |
 | M3 | Visores y multimedia | Comprobar el grupo de dos portadas de MatchGo y su galería de 12, el reconocimiento ampliable de Beto y Más, y los visores universitario y académico. Probar teclado y tacto. En Red, confirmar que ningún MP4 se solicita antes de habilitar su reproductor y que al reproducir dos demostraciones se pausa la primera. |
 | M4 | Movimiento y rendimiento | Recorrer el carrusel universitario, volver del visor y cambiar de pestaña. Comprobar la pausa, reanudación y movimiento reducido. Verificar el carrusel de Habilidades y el foco al navegar. Revisar Red y Consola, y medir Lighthouse si se necesita una línea base de esta versión. |
-| M5 | Vercel y SEO | En una vista previa con acceso restringido o tras resolver los permisos, verificar las tres cabeceras HTTP en raíz, caso de estudio y recurso estático, además de la recarga de rutas directas y heredadas. Comprobar robots, sitemap, metadatos iniciales y renderizados y vista previa social. |
-| M6 | Permisos y exposición | Confirmar el alcance de publicación de las capturas de MatchGo y las fotos grupales. Resolver los identificadores visibles que no sea necesario publicar. Si se va a exponer el repositorio, revisar por separado el alcance del historial documentado. |
+| M5 | Vercel y SEO | Verificar las tres cabeceras HTTP en raíz, caso de estudio y recurso estático, además de la recarga de rutas directas y heredadas. Comprobar robots, sitemap, metadatos iniciales y renderizados y vista previa social. |
+
+## PP-52 en dev · 15 de diciembre de 2026
+
+El merge del PR #22 quedó en `5987a6c`. En la primera comprobación del merge, Vite 8.4.1 compiló 75 módulos, `npm audit` informó 0 vulnerabilidades y `git diff --check` terminó correctamente.
+
+| Área | Estado | Evidencia |
+| --- | --- | --- |
+| Compilación tras los ajustes de privacidad | PASS | `npm run build` y `git diff --check` completados en `dev`. |
+| Fotografías | PASS local | Matrícula y código de pantalla ocultos en los WebP públicos. Se comprobó la decodificación, se revisaron las zonas editadas y se conservaron dimensiones y encuadre. |
+| Formación | PASS local | El título del Diplomado conserva el hito académico. Su imagen ya no está en `public/` ni en `dist/`. El certificado de Mérito Estudiantil coincide visualmente con las copias fotográficas de PP-41. Se conserva su visor. |
+| M6 · Permisos | Cerrado por confirmación del propietario | El propietario del portafolio confirmó que cuenta con los permisos necesarios para publicar las tres fotos grupales y la información visible en las capturas de MatchGo. El cierre se basa en su confirmación. Las autorizaciones previas cubren las cuatro capturas de CR Homes Realty y los seis videos de MatchGo. Si se expone el repositorio, sigue aplicando la revisión del historial documentado. Véase la [revisión de privacidad](security-privacy-validation.md). |
+
+Las pruebas M1–M5 siguen pendientes en el navegador o Vercel. Para cubrir los cambios posteriores al Bloque 4, comprobar el indicador del Navbar al cambiar de idioma y navegar entre rutas, los selectores independientes de capturas y videos de MatchGo, la pausa de los videos al salir de su carrusel o cambiar de plataforma, y «Vistas del sistema» de CR Homes Realty con sus cuatro capturas en un solo carrusel y visor de portada independiente. En Formación, comprobar el acceso «Ver reconocimiento», Escape, retorno del foco y tamaño original. Las mediciones de Lighthouse de PP-65 permanecen como referencia histórica.
