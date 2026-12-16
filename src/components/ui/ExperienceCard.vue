@@ -1,97 +1,123 @@
 <script setup>
-import { defineAsyncComponent } from 'vue'
+import { useI18n } from '../../i18n'
+import { computed, defineAsyncComponent, ref } from 'vue'
+import MotionReveal from './MotionReveal.vue'
 
-const ImageCarousel = defineAsyncComponent(() => import('./ImageCarousel.vue'))
+const { t } = useI18n()
 
-defineProps({
+const galleryPending = ref(true)
+const ImageCarousel = defineAsyncComponent({
+  loader: () => import('./ImageCarousel.vue'),
+  onError(_error, _retry, fail) {
+    galleryPending.value = false
+    fail()
+  },
+})
+
+const props = defineProps({
   experience: {
     type: Object,
     required: true,
   },
 })
+
+const contributions = computed(() => (props.experience.contributions ?? []).map(({ title, description: descriptionKey, emphasis: emphasisKey }) => {
+  const description = t(descriptionKey)
+  const emphasis = emphasisKey ? t(emphasisKey) : undefined
+  const start = emphasis ? description.indexOf(emphasis) : -1
+  if (start < 0) return { id: title, title: t(title), before: description }
+
+  return {
+    id: title,
+    title: t(title),
+    before: description.slice(0, start),
+    emphasis,
+    after: description.slice(start + emphasis.length),
+  }
+}))
 </script>
 
 <template>
-  <article
-    class="premium-card group rounded-2xl p-4 transition-all duration-300 hover:-translate-y-1 hover:border-brand-cyan/25 hover:shadow-brand-cyan/10 sm:p-6"
-  >
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-      <div class="flex min-w-0 items-start gap-4">
-        <div
-          class="grid size-10 shrink-0 place-items-center rounded-xl bg-linear-to-br from-brand-cyan via-brand-blue to-brand-violet text-space shadow-lg shadow-brand-cyan/15 transition-transform duration-300 group-hover:scale-105"
+  <article class="experience-entry">
+    <MotionReveal as="header" class="experience-summary" :x="-24" :y="0">
+      <div>
+        <h3 class="experience-organization font-semibold tracking-tight text-foreground">
+          {{ experience.organization }}
+        </h3>
+        <p class="experience-role text-base leading-relaxed text-muted">
+          {{ t(experience.role) }} — {{ t(experience.area) }}
+        </p>
+      </div>
+      <span class="editorial-meta experience-period text-brand-blue">{{ t(experience.period) }}</span>
+    </MotionReveal>
+
+    <template v-if="experience.project">
+      <div class="experience-project">
+        <MotionReveal as="header" class="experience-project-header" :delay-ms="90">
+          <span class="editorial-meta block text-brand-cyan">{{ t('experience.project') }}</span>
+          <div class="experience-project-heading">
+            <h4 class="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">{{ experience.project }}</h4>
+            <span v-if="contributions.length" :id="`${experience.id}-contributions`" class="editorial-meta text-muted">
+              {{ t('experience.contributionsHeading') }}
+            </span>
+          </div>
+        </MotionReveal>
+
+        <ul
+          v-if="contributions.length"
+          class="experience-contributions"
+          role="list"
+          :aria-labelledby="`${experience.id}-contributions`"
         >
-          <svg
-            v-if="experience.type === 'education'"
-            viewBox="0 0 24 24"
-            class="size-5"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.7"
+          <MotionReveal
+            v-for="(contribution, index) in contributions"
+            :key="contribution.id"
+            as="li"
+            :delay-ms="index * 90"
+            :y="18"
           >
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3.5 9.2 12 4.5l8.5 4.7L12 14 3.5 9.2Z" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M7 11.3v4.3c2.8 2.2 7.2 2.2 10 0v-4.3M20.5 9.2v5.5" />
-          </svg>
-          <svg
-            v-else-if="experience.type === 'development'"
-            viewBox="0 0 24 24"
-            class="size-5"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.7"
-          >
-            <path stroke-linecap="round" stroke-linejoin="round" d="m8 9-4 3 4 3m8-6 4 3-4 3m-2.5-9-3 12" />
-          </svg>
-          <svg
-            v-else
-            viewBox="0 0 24 24"
-            class="size-5"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.7"
-          >
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 6V4m8 2V4M5 10h14M6.5 5h11A1.5 1.5 0 0 1 19 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 17.5v-11A1.5 1.5 0 0 1 6.5 5Z" />
-            <path stroke-linecap="round" d="M9 14h6" />
-          </svg>
-        </div>
-
-        <div class="min-w-0">
-          <h3 class="text-lg font-medium text-foreground transition-colors duration-300 group-hover:text-brand-cyan sm:text-xl">
-            {{ experience.role }}
-          </h3>
-          <p class="mt-1 text-sm font-medium text-brand-cyan sm:text-base">{{ experience.organization }}</p>
-          <p class="mt-1 text-sm text-muted">{{ experience.area }}</p>
-        </div>
+            <p>
+              <strong class="font-semibold text-foreground">{{ contribution.title }}.</strong>
+              {{ contribution.before }}<em
+                v-if="contribution.emphasis"
+                class="experience-contribution-emphasis"
+              >{{ contribution.emphasis }}</em>{{ contribution.after }}
+            </p>
+          </MotionReveal>
+        </ul>
       </div>
 
-      <span
-        class="premium-pill inline-flex shrink-0 self-start rounded-full px-3.5 py-2 text-xs font-medium text-brand-cyan"
-      >
-        {{ experience.period }}
-      </span>
-    </div>
+      <MotionReveal v-if="experience.stack?.length" as="footer" class="experience-stack" :delay-ms="100" :y="18">
+        <p class="editorial-meta font-semibold text-foreground">Stack</p>
+        <dl class="experience-stack-groups">
+          <div v-for="group in experience.stack" :key="group.label">
+            <dt class="editorial-meta text-brand-blue">{{ t(group.label) }}</dt>
+            <dd class="mt-1.5">
+              <ul class="flex flex-wrap gap-1.5" role="list">
+                <li v-for="item in group.items" :key="item" class="premium-pill rounded-lg px-2 py-1 text-sm">
+                  {{ item }}
+                </li>
+              </ul>
+            </dd>
+          </div>
+        </dl>
+      </MotionReveal>
+    </template>
 
-    <p class="mt-4 text-sm leading-relaxed text-muted sm:text-base">{{ experience.description }}</p>
-
-    <div class="mt-4 flex flex-wrap gap-2">
-      <span
-        v-for="technology in experience.technologies"
-        :key="technology"
-        class="premium-pill rounded-lg px-2.5 py-1.5 text-xs transition-all duration-300 hover:-translate-y-0.5 hover:border-brand-cyan/35 hover:text-brand-cyan sm:text-sm"
-      >
-        {{ technology }}
-      </span>
-    </div>
-
-    <div v-if="experience.gallery?.length" class="mt-6 border-t border-white/7 pt-5">
-      <div class="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p class="text-xs uppercase tracking-[0.24em] text-brand-cyan">Vida universitaria</p>
-          <h4 class="mt-2 text-base font-medium text-foreground sm:text-lg">Momentos y actividades</h4>
-        </div>
-        <p class="text-xs text-muted">Galería de participación y trabajo en equipo</p>
+    <div v-else class="experience-complement">
+      <div class="experience-complement-description text-base leading-relaxed text-muted">
+        <MotionReveal v-for="(paragraph, index) in experience.paragraphs" :key="paragraph" as="p" :delay-ms="index * 95" :y="18">
+          {{ t(paragraph) }}
+        </MotionReveal>
       </div>
-
-      <ImageCarousel :items="experience.gallery" />
+      <MotionReveal
+        :x="28" :y="0" :delay-ms="100"
+        v-if="experience.gallery?.length"
+        class="experience-gallery"
+        :data-scroll-pending="galleryPending ? '' : null"
+      >
+        <ImageCarousel :items="experience.gallery" @vue:mounted="galleryPending = false" />
+      </MotionReveal>
     </div>
   </article>
 </template>

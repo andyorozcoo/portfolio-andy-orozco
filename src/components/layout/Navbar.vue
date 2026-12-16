@@ -1,132 +1,216 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
+import LanguageSelector from '../ui/LanguageSelector.vue'
+import { useI18n } from '../../i18n'
+
+const route = useRoute()
+const { locale, t } = useI18n()
+const ownerName = 'Andy Orozco Castro'
 
 const navLinks = [
-  { href: '#sobre-mi', label: 'Sobre mí' },
-  { href: '#experiencia', label: 'Experiencia' },
-  { href: '#proyecto', label: 'Proyecto' },
-  { href: '#habilidades', label: 'Habilidades' },
-  { href: '#contacto', label: 'Contacto' },
+  { href: '#experiencia', label: 'navigation.experience' },
+  { href: '#proyecto', label: 'navigation.projects' },
+  { href: '#habilidades', label: 'navigation.skills' },
+  { href: '#sobre-mi', label: 'navigation.about' },
+  { href: '#contacto', label: 'navigation.contact' },
 ]
 
+const sectionIds = ['inicio', ...navLinks.map(({ href }) => href.slice(1))]
 const isMenuOpen = ref(false)
+const menuToggle = ref(null)
+const navRow = ref(null)
+const desktopLinks = ref(null)
 const activeSection = ref('inicio')
+const indicatorStyle = ref(null)
 const avatarUnavailable = ref(false)
 const isScrolled = ref(false)
 const profileImageSrc = `${import.meta.env.BASE_URL}images/optimized/profile/profile-main-avatar.jpg`
-let observer
-let sectionMutationObserver
-const observedSectionIds = new Set()
+let resizeObserver
+let frameId
+let layoutChanged = true
+let sections = []
+let sectionPositions = []
+let anchorOffset = 0
+let scrollLimit = 0
 
 const closeMenu = () => {
   isMenuOpen.value = false
 }
 
-const scrollToSection = (href) => {
-  closeMenu()
-
-  const target = document.querySelector(href)
-
-  if (!target) {
-    return
+const closeMenuOnLink = (event) => {
+  if (event.button === 0 && !event.metaKey && !event.altKey && !event.ctrlKey && !event.shiftKey) {
+    if (isMenuOpen.value) menuToggle.value?.focus({ preventScroll: true })
+    closeMenu()
   }
-
-  target.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  history.replaceState(null, '', href)
 }
 
 const closeWithEscape = (event) => {
-  if (event.key === 'Escape') {
+  if (event.key === 'Escape' && isMenuOpen.value) {
     closeMenu()
+    menuToggle.value?.focus({ preventScroll: true })
   }
 }
 
-const closeMenuOnDesktop = () => {
-  if (window.innerWidth >= 1024) {
-    closeMenu()
-  }
+const observeSections = () => {
+  if (!resizeObserver) return
+
+  sections.forEach((section) => resizeObserver.unobserve(section))
+  sections = route.name === 'home'
+    ? sectionIds.map((id) => document.getElementById(id)).filter(Boolean)
+    : []
+  sections.forEach((section) => resizeObserver.observe(section))
 }
 
-const updateScrollState = () => {
-  isScrolled.value = window.scrollY > 12
+// Use layout positions so a section's visual transform does not move its activation point.
+const getSectionTop = (section) => {
+  let top = 0
+  for (let element = section; element;) {
+    const parent = element.offsetParent
+    top += element.offsetTop + (parent?.clientTop ?? 0)
+    element = parent
+  }
+  return top
 }
 
-const observeAvailableSections = () => {
-  navLinks.forEach((link) => {
-    const section = document.querySelector(link.href)
+const measureLayout = () => {
+  const row = navRow.value
+  const root = document.documentElement
+  const scrollingElement = document.scrollingElement ?? root
+  const border = Number.parseFloat(getComputedStyle(row.parentElement).borderBottomWidth)
+  const gap = Number.parseFloat(getComputedStyle(root).fontSize) / 2
+  const offset = row.getBoundingClientRect().height + border + gap
 
-    if (section && !observedSectionIds.has(section.id)) {
-      observer.observe(section)
-      observedSectionIds.add(section.id)
-    }
-  })
-
-  if (observedSectionIds.size === navLinks.length) {
-    sectionMutationObserver?.disconnect()
+  sectionPositions = sections.map((section) => ({ id: section.id, top: getSectionTop(section) }))
+  scrollLimit = Math.max(0, scrollingElement.scrollHeight - scrollingElement.clientHeight)
+  if (offset !== anchorOffset) {
+    anchorOffset = offset
+    root.style.setProperty('--nav-anchor-offset', `${offset}px`)
   }
+  layoutChanged = false
+}
+
+const sectionAtScroll = (scrollY) => {
+  if (route.name === 'project-case-study') return 'proyecto'
+  if (scrollY <= 1) return 'inicio'
+  if (scrollLimit > 1 && scrollY >= scrollLimit - 1 && sectionPositions.at(-1)?.id === 'contacto') {
+    return 'contacto'
+  }
+
+  const activationPoint = scrollY + anchorOffset + 1
+  for (let index = sectionPositions.length - 1; index >= 0; index--) {
+    if (sectionPositions[index].top <= activationPoint) return sectionPositions[index].id
+  }
+  return 'inicio'
+}
+
+const positionIndicator = () => {
+  const links = desktopLinks.value
+  const container = links.getBoundingClientRect()
+  if (!container.width) {
+    indicatorStyle.value = null
+    return
+  }
+  if (activeSection.value === 'inicio') return
+
+  const link = links.querySelector(`[data-nav-section="${activeSection.value}"]`)
+  if (!link) return
+
+  const bounds = link.getBoundingClientRect()
+  const width = Math.min(bounds.width * 0.38, 2 * Number.parseFloat(getComputedStyle(link).fontSize))
+  const start = bounds.left - container.left - links.clientLeft + (bounds.width - width) / 2
+  indicatorStyle.value = { width: `${width}px`, transform: `translateX(${start}px)` }
+}
+
+const syncScrollState = () => {
+  frameId = undefined
+  const measured = layoutChanged
+  if (measured) measureLayout()
+
+  const scrollY = Math.max(0, window.scrollY)
+  isScrolled.value = scrollY > 12
+  const nextSection = sectionAtScroll(scrollY)
+  if (!measured && nextSection === activeSection.value) return
+
+  activeSection.value = nextSection
+  positionIndicator()
+}
+
+const queueScrollUpdate = () => {
+  if (navRow.value && frameId === undefined) frameId = window.requestAnimationFrame(syncScrollState)
+}
+
+const invalidateLayout = () => {
+  layoutChanged = true
+  queueScrollUpdate()
+}
+
+const handleResize = () => {
+  if (window.innerWidth >= 1024) closeMenu()
+  invalidateLayout()
 }
 
 watch(isMenuOpen, (isOpen) => {
   document.body.classList.toggle('menu-open', isOpen)
 })
 
+watch(() => route.name, () => {
+  observeSections()
+}, { flush: 'post' })
+
+watch(locale, invalidateLayout, { flush: 'post' })
+
+watch(() => route.fullPath, () => {
+  if (isMenuOpen.value) {
+    closeMenu()
+    menuToggle.value?.focus({ preventScroll: true })
+  }
+  invalidateLayout()
+}, { flush: 'post' })
+
 onMounted(() => {
   document.addEventListener('keydown', closeWithEscape)
-  window.addEventListener('resize', closeMenuOnDesktop)
-  window.addEventListener('scroll', updateScrollState, { passive: true })
-  updateScrollState()
-
-  observer = new IntersectionObserver(
-    (entries) => {
-      const visibleEntry = entries
-        .filter((entry) => entry.isIntersecting)
-        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
-
-      if (visibleEntry?.target?.id) {
-        activeSection.value = visibleEntry.target.id
-      }
-    },
-    {
-      rootMargin: '-22% 0px -58% 0px',
-      threshold: [0.16, 0.32, 0.5],
-    },
-  )
-
-  observeAvailableSections()
-
-  sectionMutationObserver = new MutationObserver(observeAvailableSections)
-  sectionMutationObserver.observe(document.body, { childList: true, subtree: true })
+  window.addEventListener('resize', handleResize)
+  window.addEventListener('scroll', queueScrollUpdate, { passive: true })
+  resizeObserver = new ResizeObserver(invalidateLayout)
+  resizeObserver.observe(navRow.value)
+  resizeObserver.observe(desktopLinks.value)
+  resizeObserver.observe(document.body)
+  observeSections()
+  measureLayout()
+  queueScrollUpdate()
 })
 
 onBeforeUnmount(() => {
   document.removeEventListener('keydown', closeWithEscape)
-  window.removeEventListener('resize', closeMenuOnDesktop)
-  window.removeEventListener('scroll', updateScrollState)
-  observer?.disconnect()
-  sectionMutationObserver?.disconnect()
-  observedSectionIds.clear()
+  window.removeEventListener('resize', handleResize)
+  window.removeEventListener('scroll', queueScrollUpdate)
+  resizeObserver?.disconnect()
+  if (frameId !== undefined) window.cancelAnimationFrame(frameId)
+  document.documentElement.style.removeProperty('--nav-anchor-offset')
   document.body.classList.remove('menu-open')
 })
 </script>
 
 <template>
   <header
-    class="fixed inset-x-0 top-0 z-50 border-b transition-all duration-300"
-    :class="isScrolled ? 'border-white/10 bg-space/95 shadow-lg shadow-black/20' : 'border-white/6 bg-space/88 shadow-sm shadow-black/10'"
+    class="site-header fixed inset-x-0 top-0 z-50"
+    :class="{ 'is-scrolled': isScrolled }"
   >
-    <nav aria-label="Navegación principal" class="mx-auto flex h-16 w-full max-w-5xl items-center px-5 sm:px-6">
-      <a
-        href="#inicio"
-        aria-label="Andy Orozco, inicio"
-        class="group flex shrink-0 items-center gap-3 focus-visible:rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-cyan"
-        @click.prevent="scrollToSection('#inicio')"
+    <nav ref="navRow" :aria-label="t('navigation.label')" class="site-nav">
+      <RouterLink
+        :to="{ path: '/', hash: '#inicio' }"
+        :aria-label="t('navigation.home', { name: ownerName })"
+        :aria-current="activeSection === 'inicio' ? 'location' : 'false'"
+        class="nav-identity group"
+        @click="closeMenuOnLink"
       >
-        <span class="relative grid size-10 place-items-center rounded-full border border-white/12 bg-white/5 p-0.5 shadow-lg shadow-brand-cyan/8 transition-transform duration-300 group-hover:scale-105 group-active:scale-[0.98]">
-          <span class="overflow-hidden rounded-full">
+        <span class="nav-avatar">
+          <span class="overflow-hidden rounded-lg">
             <img
               v-if="!avatarUnavailable"
               :src="profileImageSrc"
-              alt="Andy Orozco"
+              alt=""
               width="36"
               height="36"
               class="size-9 object-cover object-[center_28%]"
@@ -138,36 +222,44 @@ onBeforeUnmount(() => {
               AO
             </span>
           </span>
-          <span class="absolute -bottom-0.5 -right-0.5 size-3 rounded-full border-2 border-space bg-brand-cyan motion-safe:animate-[subtle-pulse_2.8s_ease-in-out_infinite]"></span>
         </span>
-        <span class="hidden text-sm font-semibold tracking-wide text-foreground sm:block">
-          Andy Orozco Castro
+        <span class="text-sm font-semibold tracking-[-0.02em] text-foreground">
+          {{ ownerName }}
         </span>
-      </a>
+      </RouterLink>
 
-      <div class="ml-auto hidden items-center gap-4 lg:flex">
-        <a
+      <div ref="desktopLinks" class="relative ml-auto hidden items-center gap-1 lg:flex">
+        <RouterLink
           v-for="link in navLinks"
           :key="link.href"
-          :href="link.href"
-          class="group relative px-1 py-3 text-sm font-medium transition-colors duration-300"
-          :class="activeSection === link.href.slice(1) ? 'text-brand-cyan' : 'text-muted hover:text-foreground'"
-          @click.prevent="scrollToSection(link.href)"
+          :to="{ path: '/', hash: link.href }"
+          class="nav-link"
+          :data-nav-section="link.href.slice(1)"
+          :class="{ 'is-active': activeSection === link.href.slice(1) }"
+          :aria-current="activeSection === link.href.slice(1) ? 'location' : 'false'"
         >
-          {{ link.label }}
-          <span
-            class="absolute inset-x-0 bottom-1 h-px origin-center bg-linear-to-r from-brand-cyan to-brand-violet transition-transform duration-300"
-            :class="activeSection === link.href.slice(1) ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'"
-          ></span>
-        </a>
+          {{ t(link.label) }}
+        </RouterLink>
+        <span
+          v-if="indicatorStyle"
+          class="nav-indicator"
+          :class="{ 'is-visible': activeSection !== 'inicio' }"
+          :style="indicatorStyle"
+          aria-hidden="true"
+        ></span>
+      </div>
+
+      <div class="hidden shrink-0 lg:block">
+        <LanguageSelector />
       </div>
 
       <button
+        ref="menuToggle"
         type="button"
-        class="ml-auto grid size-10 place-items-center rounded-xl border border-white/10 bg-white/4 text-foreground shadow-lg shadow-black/10 transition-colors duration-300 hover:border-brand-cyan/35 hover:text-brand-cyan focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-cyan lg:hidden"
+        class="nav-toggle ml-auto lg:hidden"
         :aria-expanded="isMenuOpen"
         aria-controls="mobile-navigation"
-        :aria-label="isMenuOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'"
+        :aria-label="t(isMenuOpen ? 'navigation.closeMenu' : 'navigation.openMenu')"
         @click="isMenuOpen = !isMenuOpen"
       >
         <svg v-if="!isMenuOpen" viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.7">
@@ -188,22 +280,25 @@ onBeforeUnmount(() => {
       leave-to-class="-translate-y-2 opacity-0"
     >
       <div
-        v-if="isMenuOpen"
+        v-show="isMenuOpen"
         id="mobile-navigation"
-        class="border-t border-white/5 bg-space/98 px-5 pb-5 pt-3 shadow-lg shadow-black/20 lg:hidden"
+        class="mobile-nav lg:hidden"
       >
         <div class="mx-auto flex max-w-5xl flex-col">
-          <a
+          <RouterLink
             v-for="link in navLinks"
             :key="link.href"
-            :href="link.href"
+            :to="{ path: '/', hash: link.href }"
+            :aria-current="activeSection === link.href.slice(1) ? 'location' : 'false'"
             class="flex items-center justify-between rounded-lg px-3 py-3 text-sm font-medium transition-colors"
-            :class="activeSection === link.href.slice(1) ? 'bg-brand-cyan/10 text-brand-cyan' : 'text-muted hover:bg-white/5 hover:text-foreground'"
-            @click.prevent="scrollToSection(link.href)"
+            :class="activeSection === link.href.slice(1) ? 'text-brand-blue' : 'text-muted hover:text-foreground'"
+            @click="closeMenuOnLink"
           >
-            {{ link.label }}
-          <span v-if="activeSection === link.href.slice(1)" class="size-1.5 rounded-full bg-brand-cyan"></span>
-          </a>
+            <span class="mobile-nav-label">{{ t(link.label) }}</span>
+          </RouterLink>
+          <div class="mt-3 self-start">
+            <LanguageSelector />
+          </div>
         </div>
       </div>
     </Transition>

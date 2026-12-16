@@ -1,12 +1,19 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { useI18n } from '../../i18n'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-const code = `const developer = {
-  name: "Andy Orozco",
-  role: "Full Stack Developer",
-  stack: ["Laravel", "Vue", "MySQL"],
-  available: true
-}`
+const { t } = useI18n()
+
+const code = computed(() => `const developer = {
+  role: "Backend & Full Stack",
+  stack: [
+    "Laravel", "ASP.NET Core",
+    "Vue.js", "SQL"
+  ],
+  tools: ["Docker", "Git"],
+  focus: "${t('terminal.focus')}",
+  openToWork: true
+};`)
 
 const typedCode = ref('')
 const isComplete = ref(false)
@@ -17,8 +24,10 @@ let typingTimer
 let restartTimer
 let visibilityObserver
 
-const reduceMotion =
-  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+const reduceMotion = ref(false)
+const pageVisible = ref(!document.hidden)
+const playing = computed(() => isInViewport.value && pageVisible.value && !reduceMotion.value)
+let motionPreference
 
 const clearTimers = () => {
   window.clearTimeout(typingTimer)
@@ -26,15 +35,15 @@ const clearTimers = () => {
 }
 
 const typeCode = () => {
-  if (!isInViewport.value) {
+  if (!playing.value || document.hidden) {
     clearTimers()
     return
   }
 
-  if (typedIndex >= code.length) {
+  if (typedIndex >= code.value.length) {
     isComplete.value = true
     restartTimer = window.setTimeout(() => {
-      if (!isInViewport.value) {
+      if (!playing.value || document.hidden) {
         return
       }
 
@@ -46,9 +55,19 @@ const typeCode = () => {
     return
   }
 
-  typedCode.value += code[typedIndex]
+  typedCode.value += code.value[typedIndex]
   typedIndex += 1
   typingTimer = window.setTimeout(typeCode, 36)
+}
+
+const syncPlayback = () => {
+  clearTimers()
+  typeCode()
+}
+
+const syncVisibility = () => {
+  pageVisible.value = !document.hidden
+  syncPlayback()
 }
 
 const setupVisibilityObserver = () => {
@@ -60,16 +79,10 @@ const setupVisibilityObserver = () => {
     ([entry]) => {
       isInViewport.value = entry.isIntersecting
 
-      if (entry.isIntersecting) {
-        clearTimers()
-        typeCode()
-        return
-      }
-
-      clearTimers()
+      syncPlayback()
     },
     {
-      rootMargin: '80px 0px',
+      rootMargin: '0px',
       threshold: 0.1,
     },
   )
@@ -77,40 +90,62 @@ const setupVisibilityObserver = () => {
   visibilityObserver.observe(terminalRef.value)
 }
 
-onMounted(() => {
-  if (reduceMotion) {
-    typedCode.value = code
+const syncMotionPreference = () => {
+  clearTimers()
+  reduceMotion.value = motionPreference.matches
+  if (reduceMotion.value) {
+    typedCode.value = code.value
+    typedIndex = code.value.length
     isComplete.value = true
-    return
-  }
-
-  setupVisibilityObserver()
-
-  if (!visibilityObserver) {
+  } else {
     typeCode()
   }
+}
+
+watch(code, (text) => {
+  typedIndex = isComplete.value ? text.length : Math.min(typedIndex, text.length)
+  typedCode.value = text.slice(0, typedIndex)
+})
+
+onMounted(() => {
+  document.addEventListener('visibilitychange', syncVisibility)
+  motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
+  motionPreference.addEventListener('change', syncMotionPreference)
+  setupVisibilityObserver()
+  if (visibilityObserver) isInViewport.value = false
+  syncMotionPreference()
 })
 
 onBeforeUnmount(() => {
+  document.removeEventListener('visibilitychange', syncVisibility)
+  motionPreference?.removeEventListener('change', syncMotionPreference)
   clearTimers()
   visibilityObserver?.disconnect()
 })
 </script>
 
 <template>
-  <div ref="terminalRef" class="premium-card premium-glass overflow-hidden rounded-[1.35rem] transition-all duration-300 hover:-translate-y-1 hover:border-brand-cyan/25 hover:shadow-brand-cyan/10">
-    <div class="relative flex items-center gap-2 border-b border-white/8 bg-white/[0.025] px-4 py-3">
-      <div class="absolute inset-x-8 top-0 h-px bg-linear-to-r from-transparent via-brand-cyan/45 to-transparent"></div>
-      <span class="size-2 rounded-full bg-red-400"></span>
-      <span class="size-2 rounded-full bg-brand-amber"></span>
-      <span class="size-2 rounded-full bg-brand-cyan"></span>
-      <span class="ml-2 text-[0.66rem] text-muted">developer.js</span>
+  <div ref="terminalRef" class="terminal-panel" :class="{ 'terminal-playing': playing }">
+    <div class="terminal-toolbar">
+      <div class="flex gap-1.5" aria-hidden="true">
+        <span class="size-2 rounded-full bg-[#a9bcd1]/40"></span>
+        <span class="size-2 rounded-full bg-[#a9bcd1]/40"></span>
+        <span class="size-2 rounded-full bg-[#a9bcd1]/40"></span>
+      </div>
+      <span class="font-mono text-sm text-muted">developer.js</span>
+      <span class="font-mono text-brand-cyan" aria-hidden="true">{ }</span>
     </div>
 
-    <pre class="min-h-[10rem] overflow-hidden whitespace-pre-wrap px-4 py-4 font-mono text-[0.68rem] leading-relaxed text-slate-300 sm:text-[0.74rem]"><code>{{ typedCode }}</code><span
-      v-if="!reduceMotion"
-      class="ml-0.5 inline-block h-3.5 w-1 translate-y-0.5 animate-pulse bg-brand-cyan align-middle"
-      :class="isComplete ? 'opacity-70' : 'opacity-100'"
-    ></span></pre>
+    <!-- Keep the complete text in the layout while the visible text is typed. -->
+    <div class="terminal-content grid grid-cols-1">
+      <pre class="terminal-code invisible col-start-1 row-start-1" aria-hidden="true"><code>{{ code }}</code></pre>
+      <pre class="terminal-code col-start-1 row-start-1"><code>{{ typedCode }}</code><span
+        v-if="!reduceMotion"
+        class="ml-0.5 inline-block h-3.5 w-1 translate-y-0.5 animate-pulse bg-brand-cyan align-middle"
+        :style="{ animationPlayState: playing ? 'running' : 'paused' }"
+        :class="isComplete ? 'opacity-70' : 'opacity-100'"
+        aria-hidden="true"
+      ></span></pre>
+    </div>
   </div>
 </template>

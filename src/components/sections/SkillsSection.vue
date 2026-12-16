@@ -1,76 +1,89 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { useI18n } from '../../i18n'
+import { nextTick, ref } from 'vue'
 import MotionReveal from '../ui/MotionReveal.vue'
-import SkillCard from '../ui/SkillCard.vue'
+import SkillMarquee from '../ui/SkillMarquee.vue'
 import { skillCategories } from '../../data/skills'
 
-const activeCategoryId = ref(skillCategories[0].id)
+const { t } = useI18n()
 
-const activeCategory = computed(() => {
-  return skillCategories.find((category) => category.id === activeCategoryId.value)
-})
+const activeCategoryId = ref(skillCategories[0].id)
+const tabs = ref(null)
+const marquee = ref(null)
+
+const syncCategory = async (id) => {
+  activeCategoryId.value = id
+  await nextTick()
+  const button = tabs.value?.querySelector('[aria-current="true"]')
+  if (button) revealTab(button)
+}
+
+const revealTab = (tab) => {
+  const viewport = tabs.value
+  const start = tab.offsetLeft
+  const end = start + tab.offsetWidth
+
+  if (start < viewport.scrollLeft) viewport.scrollLeft = start
+  else if (end > viewport.scrollLeft + viewport.clientWidth) {
+    viewport.scrollLeft = end - viewport.clientWidth
+  }
+}
+
+const selectTab = (tab, id) => {
+  marquee.value?.navigate(id)
+  revealTab(tab)
+}
+
+const handleTabKeydown = (event, id) => {
+  if (event.altKey || event.ctrlKey || event.metaKey) return
+
+  const index = skillCategories.findIndex((category) => category.id === id)
+  let nextIndex
+  if (event.key === 'ArrowRight') nextIndex = (index + 1) % skillCategories.length
+  else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + skillCategories.length) % skillCategories.length
+  else if (event.key === 'Home') nextIndex = 0
+  else if (event.key === 'End') nextIndex = skillCategories.length - 1
+  else return
+  event.preventDefault()
+  const nextId = skillCategories[nextIndex].id
+  const tab = tabs.value.children[nextIndex]
+  selectTab(tab, nextId)
+  tab.focus({ preventScroll: true })
+}
 </script>
 
 <template>
-  <section id="habilidades" class="section-shell">
-    <div class="section-container">
-      <MotionReveal as="header" class="mb-7 max-w-2xl">
-        <p class="section-eyebrow">Stack</p>
-        <h2 class="mt-3 text-2xl font-semibold tracking-[-0.03em] text-foreground sm:text-4xl">
-          Habilidades técnicas
-        </h2>
-        <p class="mt-3 text-sm leading-relaxed text-muted sm:text-base">
-          Tecnologías y herramientas que utilizo para construir aplicaciones web, móviles y servicios backend.
-        </p>
-      </MotionReveal>
+  <div class="section-container">
+    <MotionReveal as="header" class="section-heading mb-8" :y="16" :scale="1">
+      <p class="section-eyebrow">Stack</p>
+      <h2 class="mt-3 text-2xl font-semibold tracking-[-0.03em] text-foreground sm:text-4xl">
+        {{ t('skills.heading') }}
+      </h2>
+      <p class="mt-3 text-sm leading-relaxed text-muted sm:text-base">
+        {{ t('skills.description') }}
+      </p>
+    </MotionReveal>
 
-      <MotionReveal class="-mx-5 overflow-x-auto overscroll-x-contain px-5 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" :delay="0.08">
-        <div class="flex min-w-max gap-2" role="tablist" aria-label="Categorías de habilidades">
-          <button
-            v-for="category in skillCategories"
-            :id="`skills-tab-${category.id}`"
-            :key="category.id"
-            type="button"
-            role="tab"
-            :aria-selected="activeCategoryId === category.id"
-            :aria-controls="`skills-panel-${category.id}`"
-            class="rounded-full border px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-cyan sm:text-sm"
-            :class="
-              activeCategoryId === category.id
-                ? 'border-brand-cyan bg-brand-cyan text-space shadow-lg shadow-brand-cyan/15'
-                : 'border-white/10 bg-surface/75 text-muted hover:border-brand-cyan/35 hover:bg-white/4 hover:text-foreground'
-            "
-            @click="activeCategoryId = category.id"
-          >
-            {{ category.label }}
-          </button>
-        </div>
-      </MotionReveal>
-
-      <div class="mt-5">
-        <Transition
-          mode="out-in"
-          enter-active-class="transition duration-250 ease-out"
-          enter-from-class="translate-y-2 opacity-0"
-          enter-to-class="translate-y-0 opacity-100"
-          leave-active-class="transition duration-150 ease-in"
-          leave-from-class="translate-y-0 opacity-100"
-          leave-to-class="-translate-y-1 opacity-0"
+    <MotionReveal class="skills-explorer" :delay-ms="60" :y="12" :scale="1">
+      <nav ref="tabs" class="skills-tabs" :aria-label="t('skills.categories')">
+        <button
+          v-for="category in skillCategories"
+          :id="`skills-tab-${category.id}`"
+          :key="category.id"
+          type="button"
+          :aria-current="activeCategoryId === category.id ? 'true' : undefined"
+          aria-controls="skills-track"
+          class="skill-tab"
+          @keydown="handleTabKeydown($event, category.id)"
+          @focus="revealTab($event.currentTarget)"
+          @click="selectTab($event.currentTarget, category.id)"
         >
-          <div
-            :id="`skills-panel-${activeCategory.id}`"
-            :key="activeCategory.id"
-            role="tabpanel"
-            :aria-labelledby="`skills-tab-${activeCategory.id}`"
-          >
-            <p class="mb-4 max-w-2xl text-sm leading-relaxed text-muted">{{ activeCategory.description }}</p>
-
-            <div class="grid grid-cols-3 gap-2.5 sm:grid-cols-4 md:grid-cols-6">
-              <SkillCard v-for="skill in activeCategory.skills" :key="skill.name" :skill="skill" />
-            </div>
-          </div>
-        </Transition>
+          {{ t(category.label) }}
+        </button>
+      </nav>
+      <div class="skills-panel">
+        <SkillMarquee ref="marquee" :categories="skillCategories" @category-change="syncCategory" />
       </div>
-    </div>
-  </section>
+    </MotionReveal>
+  </div>
 </template>

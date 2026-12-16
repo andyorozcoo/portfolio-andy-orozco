@@ -1,0 +1,24 @@
+{
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "X-Frame-Options", "value": "DENY" }
+      ]
+    }
+  ],
+  "rewrites": [
+    { "source": "/inicio", "destination": "/index.html" },
+    { "source": "/sobre-mi", "destination": "/index.html" },
+    { "source": "/experiencia", "destination": "/index.html" },
+    { "source": "/proyectos", "destination": "/index.html" },
+    { "source": "/proyectos/:slug", "destination": "/index.html" },
+    { "source": "/proyecto", "destination": "/index.html" },
+    { "source": "/habilidades", "destination": "/index.html" },
+    { "source": "/stack", "destination": "/index.html" },
+    { "source": "/certificaciones", "destination": "/index.html" },
+    { "source": "/contacto", "destination": "/index.html" }
+  ]
+}

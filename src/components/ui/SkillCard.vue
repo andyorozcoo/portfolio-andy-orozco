@@ -1,4 +1,9 @@
 <script setup>
+import { useI18n } from '../../i18n'
+
+const { t } = useI18n()
+const logoDirectory = `${import.meta.env.BASE_URL}images/skills/`
+
 defineProps({
   skill: {
     type: Object,
@@ -8,26 +13,47 @@ defineProps({
 </script>
 
 <template>
-  <article class="premium-card group flex min-h-24 flex-col items-center justify-center overflow-hidden rounded-2xl p-2 text-center transition-all duration-300 hover:-translate-y-1 hover:border-brand-cyan/25 hover:shadow-brand-cyan/8">
-    <div
-      class="mb-2 grid size-12 place-items-center rounded-full border border-white/10 bg-space/82 shadow-md shadow-black/15 transition-all duration-300 group-hover:scale-105 group-hover:border-brand-cyan/35 group-hover:shadow-brand-cyan/10 sm:size-14"
+  <li
+    class="skill-entry"
+    :class="{
+      'skill-entry--text': !skill.textStyle && !skill.logo && !skill.icon && !skill.symbol,
+      'skill-entry--label': skill.textStyle,
+    }"
+  >
+    <img
+      v-if="skill.logo"
+      :src="logoDirectory + skill.logo"
+      class="skill-symbol"
+      :class="{ 'skill-symbol--wide': skill.wideLogo }"
+      alt=""
+      width="48"
+      height="48"
+      loading="lazy"
+      decoding="async"
+    />
+    <svg
+      v-else-if="skill.icon || skill.symbol"
+      class="skill-symbol"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      focusable="false"
+      :class="{ 'skill-symbol--outline': skill.outlineIcon }"
     >
-      <svg
+      <path
         v-if="skill.icon"
-        viewBox="0 0 24 24"
-        :aria-label="`${skill.name} logo`"
-        class="size-6 transition-transform duration-300 group-hover:scale-110 sm:size-7"
-        :class="skill.colorClass"
-        fill="currentColor"
-      >
-        <path :d="skill.icon.path" />
-      </svg>
-      <span v-else class="text-base font-bold transition-transform duration-300 group-hover:scale-110" :class="skill.colorClass">
-        {{ skill.mark }}
-      </span>
-    </div>
-    <h4 class="text-xs font-medium text-muted transition-colors duration-300 group-hover:text-foreground sm:text-sm">
-      {{ skill.name }}
-    </h4>
-  </article>
+        :d="skill.icon.path"
+        :fill="skill.lightIcon ? '#FFFFFF' : `#${skill.icon.hex}`"
+      />
+      <path
+        v-else
+        :d="skill.symbol"
+        class="skill-concept"
+        fill="none"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+    <span class="skill-name" :class="{ 'skill-name--dotnet': skill.textStyle === 'dotnet' }">{{ t(skill.name) }}</span>
+  </li>
 </template>
