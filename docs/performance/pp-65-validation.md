@@ -109,10 +109,14 @@ Las comprobaciones locales enumeradas a continuación finalizaron con resultado 
 - Verificación de correspondencia entre preload y Hero, candidatos existentes en dist y conservación de los recursos originales.
 - Verificación de la terminal y de las reglas de movimiento reducido.
 
-Queda pendiente repetir las seis ejecuciones Lighthouse sobre el build final y confirmar Performance Mobile ≥95, Desktop ≥95, LCP ≤2500 ms, TBT ≤200 ms, CLS ≤0,1 y las otras tres puntuaciones en 100. Repetir también las comprobaciones afectadas de responsive, retrato, resize, carrusel, teclado, movimiento reducido y navegación. En Network comprobar una única resolución del retrato por recarga, sin cambiar viewport/DPR durante la captura.
+Al cierre de PP-65 quedaban pendientes nuevas ejecuciones Lighthouse y las comprobaciones afectadas de responsive, retrato, resize, carrusel, teclado, movimiento reducido y navegación. En Network queda por verificar una única resolución del retrato por recarga, sin cambiar viewport ni DPR durante la captura.
 
 ## Mejoras pospuestas y dictamen
 
 Se posponen la carga de secciones por proximidad, la coordinación adicional con el router, cambios complejos de composición gráfica y la investigación profunda de máscaras/DroppedFrame. El montaje inicial de SkillsSection y la descarga del chunk compartido de iconos continúan siendo oportunidades conocidas.
 
-El dictamen técnico local es aprobado con validación visual posterior pendiente. La aceptación final de rendimiento está pendiente de nuevas mediciones manuales. No se atribuyen resultados Lighthouse posteriores a estas optimizaciones.
+El dictamen técnico de PP-65 fue aprobado con validación visual posterior pendiente.
+
+## Medición de seguimiento en PP-52
+
+El 15 de diciembre de 2026, el propietario reportó Performance **100 en Desktop y 97 en Mobile** sobre la raíz de `dev` en Vite Preview. Ambos perfiles cumplieron los objetivos de PP-29 en esas ejecuciones. El acta de PP-52 conserva la configuración, la tabla completa y las observaciones separadas de 89 y 59 puntos obtenidas en `/#proyecto` bajo otras condiciones. Las cifras de esta sección corresponden al build de V2.0 medido localmente. [Validación de release de PP-52](../qa/release-validation.md#lighthouse-local)
