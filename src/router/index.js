@@ -7,6 +7,12 @@ const routes = [
   { path: '/sobre-mi', redirect: { path: '/', hash: '#sobre-mi' } },
   { path: '/experiencia', redirect: { path: '/', hash: '#experiencia' } },
   { path: '/proyectos', redirect: { path: '/', hash: '#proyecto' } },
+  {
+    path: '/proyectos/:slug',
+    name: 'project-case-study',
+    component: () => import('../views/ProjectCaseStudyView.vue'),
+    props: true,
+  },
   { path: '/proyecto', redirect: { path: '/', hash: '#proyecto' } },
   { path: '/habilidades', redirect: { path: '/', hash: '#habilidades' } },
   { path: '/stack', redirect: { path: '/', hash: '#habilidades' } },
@@ -53,13 +59,30 @@ const router = createRouter({
     cancelLayoutWait?.()
 
     const target = to.hash ? document.getElementById(to.hash.slice(1)) : null
-    if (!savedPosition && !to.hash) return { top: 0, behavior: 'instant' }
-    if (!savedPosition && !target) return false
+    const changesPage = to.path !== from.path
+    const heading = changesPage && to.name === 'project-case-study'
+      ? document.getElementById('case-study-heading')
+      : null
+
+    if (!savedPosition && !target) {
+      if (from.matched.length > 0) heading?.focus({ preventScroll: true })
+      if (!to.hash || heading) return { top: 0, behavior: 'instant' }
+      return false
+    }
 
     await waitForSectionLayout(savedPosition ? null : target)
     if (request !== scrollRequest || router.currentRoute.value !== to) return false
 
-    if (savedPosition) return { ...savedPosition, behavior: 'instant' }
+    if (savedPosition) {
+      if (changesPage && to.name === 'home' && from.name === 'project-case-study') {
+        const card = document.getElementById(`project-title-${from.params.slug}`)
+        const returnTarget = card ?? document.getElementById('proyecto')
+        returnTarget?.focus({ preventScroll: true })
+      } else {
+        heading?.focus({ preventScroll: true })
+      }
+      return { ...savedPosition, behavior: 'instant' }
+    }
 
     if (from.matched.length > 0) {
       target.focus({ preventScroll: true })

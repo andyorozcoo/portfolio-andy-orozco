@@ -4,7 +4,15 @@
 - **Cambio evaluado** · PP-47, commit `03d3726`
 - **URL de producción prevista** · `https://portfolio-andy-orozco.vercel.app/`
 
-## Comprobaciones locales completadas
+## Estado en V2.0
+
+El sitemap incluye la raíz y las cuatro rutas `/proyectos/:slug` del catálogo. Robots referencia el sitemap por URL absoluta. Las reescrituras de Vercel sirven la SPA en los nueve alias y en las rutas de casos de estudio.
+
+Con JavaScript, cada caso actualiza el título y la descripción según el proyecto y el idioma, y usa su propia URL canónica en el DOM. Ambos idiomas comparten URL. El HTML inicial que entrega Vercel es el mismo para todas estas rutas y contiene los metadatos de la raíz en español, incluido su canonical y la tarjeta social compartida. Un rastreador que solo lea la respuesta inicial puede mostrar la tarjeta general o agrupar las rutas bajo el canonical raíz. El sitemap permite descubrir las URLs. Las URL de proyecto inexistentes muestran un mensaje bilingüe al renderizar la SPA y la reescritura carece de un estado HTTP 404 específico para esos slugs.
+
+Consulta la [validación de la versión](../qa/release-validation.md) para las comprobaciones locales actuales.
+
+## Comprobaciones locales de PP-48 (históricas)
 
 | ID | Prueba | Resultado | Evidencia |
 | --- | --- | --- | --- |
@@ -30,9 +38,9 @@
 
 ### Pasos manuales
 
-1. **P01.** Tras desplegar PP-47, abre la raíz de producción. En las herramientas de desarrollo, pestaña **Red**, recarga con la caché deshabilitada y revisa el estado del documento y el encabezado `X-Robots-Tag`, si se envía. En **Ver código fuente de la página**, confirma que la respuesta contiene el canonical, Open Graph y Twitter Cards. Comprueba que la respuesta de producción no indique `noindex`.
-2. **P02.** Abre `/robots.txt`, `/sitemap.xml` y `/images/social/andy-orozco-1200x630.jpg` bajo el dominio de producción. En **Red**, confirma HTTP 200 y los tipos `text/plain`, `application/xml` o `text/xml`, e `image/jpeg`, en ese orden. Confirma que el sitemap enumera solo la raíz y que la imagen carga completa.
-3. **P03.** Abre y recarga directamente las nueve rutas heredadas. Verifica sus destinos en la tabla siguiente. Luego navega desde el menú entre Experiencia y Proyectos y prueba Atrás y Adelante. Comprueba también una recarga directa de `/#proyecto`.
+1. **P01.** Abre la raíz y un caso de estudio en producción. En **Red**, recarga con la caché deshabilitada y comprueba el estado del documento y `X-Robots-Tag`, si se envía. Revisa el canonical, Open Graph y Twitter Cards en el código fuente y compara con el canonical, título y descripción en el DOM, en ES y EN. Comprueba que la respuesta publicada no indique `noindex`.
+2. **P02.** Abre `/robots.txt`, `/sitemap.xml` y `/images/social/andy-orozco-1200x630.jpg` en producción. Confirma HTTP 200 y los tipos `text/plain`, `application/xml` o `text/xml`, e `image/jpeg`. El sitemap debe enumerar la raíz y los cuatro casos, y la imagen debe cargar completa.
+3. **P03.** Abre y recarga las nueve rutas heredadas, los cuatro casos y un slug inexistente. Verifica los destinos de la tabla siguiente y el mensaje bilingüe del caso inexistente. Desde `/#proyecto` navega a un caso, al siguiente y de regreso. Prueba Atrás y Adelante y comprueba la restauración del desplazamiento.
 4. **P04.** Usa la URL raíz en el inspector de publicaciones de LinkedIn y en los destinos que quieras usar, por ejemplo un chat propio de WhatsApp. Compara la vista previa con el título, la descripción y la imagen del build. Si aparece una tarjeta anterior, actualiza la vista previa desde el inspector cuando esté disponible y repite la prueba. Registra plataforma, fecha y captura al actualizar el resultado.
 
 | Ruta heredada | Destino esperado |

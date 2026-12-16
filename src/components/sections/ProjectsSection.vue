@@ -1,6 +1,7 @@
 <script setup>
 import { useI18n } from '../../i18n'
-import { ref, shallowRef } from 'vue'
+import { RouterLink } from 'vue-router'
+import { useProjectSpotlight } from '../../composables/useProjectSpotlight'
 import { projects } from '../../data/projects'
 import MotionReveal from '../ui/MotionReveal.vue'
 
@@ -21,35 +22,14 @@ const featuredTechnologies = new Set([
 
 const cards = projects.map((project) => ({
   project,
-  covers: project.evidence?.filter((image) => image.thumbnail) ?? [],
+  destination: { name: 'project-case-study', params: { slug: project.id } },
+  covers: project.cover.type === 'images' ? project.cover.images : [],
   stack: project.stack.filter((technology) => featuredTechnologies.has(technology)),
 }))
 
 const baseUrl = import.meta.env.BASE_URL
-const detailsDialog = shallowRef(null)
-const activeDetail = shallowRef(null)
-const loadingId = ref(null)
-const errorId = ref(null)
+const { moveSpotlight, cancelSpotlight } = useProjectSpotlight()
 
-const openDetail = async (event, project, image) => {
-  if (loadingId.value || activeDetail.value) return
-
-  const trigger = event.currentTarget
-  errorId.value = null
-  loadingId.value = project.id
-  try {
-    if (!detailsDialog.value) {
-      detailsDialog.value = (await import('../ui/ProjectDetailsDialog.vue')).default
-    }
-    if (trigger.isConnected) {
-      activeDetail.value = { project, trigger, initialEvidence: image }
-    }
-  } catch {
-    errorId.value = project.id
-  } finally {
-    loadingId.value = null
-  }
-}
 </script>
 
 <template>
@@ -61,7 +41,7 @@ const openDetail = async (event, project, image) => {
 
     <div class="projects-layout">
       <MotionReveal
-        v-for="({ project, covers, stack }, index) in cards"
+        v-for="({ project, destination, covers, stack }, index) in cards"
         :key="project.id"
         as="article"
         class="project-entry"
@@ -69,27 +49,29 @@ const openDetail = async (event, project, image) => {
         :aria-labelledby="`project-title-${project.id}`"
         :y="20"
         :delay-ms="index * 90"
+        @pointerenter="moveSpotlight"
+        @pointermove="moveSpotlight"
+        @pointerleave="cancelSpotlight"
       >
+        <div class="project-spotlight" aria-hidden="true"></div>
         <div class="project-covers" :class="{ 'project-covers--split': covers.length > 1 }">
-          <button
+          <RouterLink
             v-for="image in covers"
             :key="image.src"
-            type="button"
+            :to="destination"
             class="project-cover"
-            aria-haspopup="dialog"
-            :aria-label="t('projects.expandEvidence', { image: t(image.title), project: project.title })"
-            @click="openDetail($event, project, image)"
+            :aria-label="t('projects.caseStudy.coverLink', { image: t(image.title), project: project.title })"
           >
             <img
-              :src="`${baseUrl}${image.thumbnail.src}`"
+              :src="baseUrl + (image.thumbnail ?? image).src"
               alt=""
-              :width="image.thumbnail.width"
-              :height="image.thumbnail.height"
+              :width="(image.thumbnail ?? image).width"
+              :height="(image.thumbnail ?? image).height"
               loading="lazy"
               decoding="async"
             />
             <span class="project-cover-open" aria-hidden="true">↗</span>
-          </button>
+          </RouterLink>
 
           <div v-if="project.architectureFlow" class="project-architecture-cover">
             <p class="editorial-meta text-brand-blue">{{ t('projects.architecture') }}</p>
@@ -103,7 +85,7 @@ const openDetail = async (event, project, image) => {
         </div>
 
         <div class="project-copy">
-          <h3 :id="`project-title-${project.id}`" class="project-title">{{ project.title }}</h3>
+          <h3 :id="`project-title-${project.id}`" class="project-title" tabindex="-1">{{ project.title }}</h3>
           <div class="project-byline">
             <p class="editorial-meta project-category">
               {{ t(categoryLabels[project.context.type]) }}<span v-if="project.context.organization"> · {{ project.context.organization }}</span>
@@ -124,16 +106,14 @@ const openDetail = async (event, project, image) => {
               </p>
             </div>
             <div class="project-entry-actions">
-              <button
-                type="button"
-                class="premium-button-secondary"
-                aria-haspopup="dialog"
-                :aria-label="t('projects.viewDetailsFor', { project: project.title })"
-                :aria-busy="loadingId === project.id"
-                @click="openDetail($event, project)"
+              <RouterLink
+                :to="destination"
+                class="premium-button-secondary project-view-link"
+                :aria-label="t('projects.viewProjectFor', { project: project.title })"
               >
-                {{ t('projects.viewDetails') }}
-              </button>
+                {{ t('projects.viewProject') }}
+                <span class="project-nav-arrow" aria-hidden="true">→</span>
+              </RouterLink>
               <a
                 v-if="project.links?.website"
                 :href="project.links.website"
@@ -144,19 +124,10 @@ const openDetail = async (event, project, image) => {
                 {{ t('projects.visitWebsite') }} <span aria-hidden="true">↗</span>
               </a>
             </div>
-            <p v-if="errorId === project.id" role="status" class="text-sm text-muted">
-              {{ t('projects.openError') }}
-            </p>
           </div>
         </div>
       </MotionReveal>
     </div>
 
-    <component
-      :is="detailsDialog"
-      v-if="activeDetail"
-      v-bind="activeDetail"
-      @close="activeDetail = null"
-    />
   </div>
 </template>

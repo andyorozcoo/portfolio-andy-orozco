@@ -39,12 +39,6 @@ const aboutCards = [
     title: 'formation.diplomado.title',
     year: '2025',
     description: 'formation.diplomado.description',
-    evidence: {
-      file: 'diplomado-programacion-2025.webp',
-      width: 1265,
-      height: 946,
-      alt: 'formation.diplomado.alt',
-    },
   },
   {
     id: 'merito-estudiantil',
@@ -52,10 +46,12 @@ const aboutCards = [
     title: 'formation.merito.title',
     year: '2024',
     description: 'formation.merito.description',
+    distinction: 'formation.merito.distinction',
     evidence: {
       file: 'merito-estudiantil-2024.webp',
-      width: 1268,
-      height: 999,
+      label: 'formation.viewRecognition',
+      width: 1267,
+      height: 988,
       alt: 'formation.merito.alt',
     },
   },
@@ -119,18 +115,20 @@ const openEvidence = (event, card) => {
               {{ card.year }}
             </time>
             <MotionReveal as="article" class="formation-entry" :x="index % 2 === 0 ? -28 : 28" :y="0">
-              <h3 class="text-xl font-semibold tracking-tight">{{ t(card.title) }}</h3>
+              <p v-if="card.distinction" class="mb-1 text-sm font-medium text-brand-amber">{{ t(card.distinction) }}</p>
+              <h3 :id="'formation-title-' + card.id" class="text-xl font-semibold tracking-tight">{{ t(card.title) }}</h3>
               <p class="mt-1 text-sm text-muted">{{ formationInstitution }}</p>
               <p class="mt-2.5 text-base leading-relaxed text-muted">{{ t(card.description) }}</p>
               <button
                 v-if="card.evidence"
                 type="button"
-                class="text-link formation-evidence"
+                class="premium-button-secondary formation-evidence"
                 aria-haspopup="dialog"
-                :aria-label="t('formation.viewEvidenceFor', { title: t(card.title) })"
+                :aria-describedby="'formation-title-' + card.id"
                 @click="openEvidence($event, card)"
               >
-                {{ t('formation.viewEvidence') }}
+                {{ t(card.evidence.label) }}
+                <span aria-hidden="true">↗</span>
               </button>
             </MotionReveal>
           </li>

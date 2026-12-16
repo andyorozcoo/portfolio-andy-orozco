@@ -56,7 +56,9 @@ const observeSections = () => {
   if (!resizeObserver) return
 
   sections.forEach((section) => resizeObserver.unobserve(section))
-  sections = sectionIds.map((id) => document.getElementById(id)).filter(Boolean)
+  sections = route.name === 'home'
+    ? sectionIds.map((id) => document.getElementById(id)).filter(Boolean)
+    : []
   sections.forEach((section) => resizeObserver.observe(section))
 }
 
@@ -89,6 +91,7 @@ const measureLayout = () => {
 }
 
 const sectionAtScroll = (scrollY) => {
+  if (route.name === 'project-case-study') return 'proyecto'
   if (scrollY <= 1) return 'inicio'
   if (scrollLimit > 1 && scrollY >= scrollLimit - 1 && sectionPositions.at(-1)?.id === 'contacto') {
     return 'contacto'
@@ -103,7 +106,8 @@ const sectionAtScroll = (scrollY) => {
 
 const positionIndicator = () => {
   const links = desktopLinks.value
-  if (!links.offsetWidth) {
+  const container = links.getBoundingClientRect()
+  if (!container.width) {
     indicatorStyle.value = null
     return
   }
@@ -112,10 +116,10 @@ const positionIndicator = () => {
   const link = links.querySelector(`[data-nav-section="${activeSection.value}"]`)
   if (!link) return
 
-  const padding = Number.parseFloat(getComputedStyle(link).paddingInlineStart)
-  const start = link.offsetLeft + padding
-  const width = link.offsetWidth - 2 * padding
-  indicatorStyle.value = { transform: `translateX(${start}px) scaleX(${width})` }
+  const bounds = link.getBoundingClientRect()
+  const width = Math.min(bounds.width * 0.38, 2 * Number.parseFloat(getComputedStyle(link).fontSize))
+  const start = bounds.left - container.left - links.clientLeft + (bounds.width - width) / 2
+  indicatorStyle.value = { width: `${width}px`, transform: `translateX(${start}px)` }
 }
 
 const syncScrollState = () => {
@@ -152,7 +156,6 @@ watch(isMenuOpen, (isOpen) => {
 
 watch(() => route.name, () => {
   observeSections()
-  invalidateLayout()
 }, { flush: 'post' })
 
 watch(locale, invalidateLayout, { flush: 'post' })
@@ -162,8 +165,8 @@ watch(() => route.fullPath, () => {
     closeMenu()
     menuToggle.value?.focus({ preventScroll: true })
   }
-  queueScrollUpdate()
-})
+  invalidateLayout()
+}, { flush: 'post' })
 
 onMounted(() => {
   document.addEventListener('keydown', closeWithEscape)
@@ -288,11 +291,10 @@ onBeforeUnmount(() => {
             :to="{ path: '/', hash: link.href }"
             :aria-current="activeSection === link.href.slice(1) ? 'location' : 'false'"
             class="flex items-center justify-between rounded-lg px-3 py-3 text-sm font-medium transition-colors"
-            :class="activeSection === link.href.slice(1) ? 'bg-brand-cyan/10 text-brand-cyan' : 'text-muted hover:bg-white/5 hover:text-foreground'"
+            :class="activeSection === link.href.slice(1) ? 'text-brand-blue' : 'text-muted hover:text-foreground'"
             @click="closeMenuOnLink"
           >
-            {{ t(link.label) }}
-            <span v-if="activeSection === link.href.slice(1)" class="size-1.5 rounded-full bg-brand-cyan"></span>
+            <span class="mobile-nav-label">{{ t(link.label) }}</span>
           </RouterLink>
           <div class="mt-3 self-start">
             <LanguageSelector />
