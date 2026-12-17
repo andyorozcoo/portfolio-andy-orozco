@@ -5,7 +5,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 const { t } = useI18n()
 
 const code = computed(() => `const developer = {
-  role: "Backend & Full Stack",
+  role: "${t('hero.role')}",
   stack: [
     "Laravel", "ASP.NET Core",
     "Vue.js", "SQL"

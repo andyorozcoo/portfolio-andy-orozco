@@ -6,7 +6,7 @@
 ![Vite 8](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white)
 ![Languages](https://img.shields.io/badge/Languages-ES%20%2F%20EN-24527a)
 
-A bilingual developer portfolio focused on backend and full-stack engineering. The Vue SPA combines an anchored home page with four standalone project case studies.
+A bilingual software development portfolio. The Vue SPA combines an anchored home page with four standalone project case studies.
 
 [View the portfolio](https://portfolio-andy-orozco.vercel.app/) · [LinkedIn](https://www.linkedin.com/in/andy-orozco) · [GitHub](https://github.com/andyorozcoo)
 
@@ -80,4 +80,4 @@ Open a pull request from `feature/PP-*` to `dev`. Include the build result and t
 
 ## Author
 
-**Andy Orozco Castro** is a Backend & Full Stack Developer based in Costa Rica. His work spans web applications, REST APIs, databases, and software architecture. Connect on [LinkedIn](https://www.linkedin.com/in/andy-orozco) or explore his work on [GitHub](https://github.com/andyorozcoo).
+**Andy Orozco Castro** is a Software Developer based in Costa Rica. His work spans web applications, REST APIs, databases, and software architecture. Connect on [LinkedIn](https://www.linkedin.com/in/andy-orozco) or explore his work on [GitHub](https://github.com/andyorozcoo).

@@ -10,13 +10,11 @@ const downloads = [
     language: 'es',
     label: 'Español',
     file: 'Andy Orozco Castro Software Engineer CV_ES.pdf',
-    downloadName: 'Andy_Orozco_Castro_CV_ES.pdf',
   },
   {
     language: 'en',
     label: 'English',
     file: 'Andy Orozco Castro Software Engineer CV_EN.pdf',
-    downloadName: 'Andy_Orozco_Castro_CV_EN.pdf',
   },
 ]
 
@@ -82,7 +80,7 @@ onBeforeUnmount(() => {
         <li v-for="item in orderedDownloads" :key="item.language">
           <a
             :href="filesBase + encodeURIComponent(item.file)"
-            :download="item.downloadName"
+            :download="item.file"
             :hreflang="item.language"
             class="cv-download-option"
             @click="closeAndRestoreFocus"
